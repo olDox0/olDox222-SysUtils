@@ -16,11 +16,13 @@ from android_sys.core.installer import get_binary_paths
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 CONFIG_FILE = PROJECT_ROOT / "data" / "android_config.json"
 
+
 def save_last_ip(ip: str):
     CONFIG_FILE.parent.mkdir(parents=True, exist_ok=True)
     cfg = load_config()
     cfg["last_ip"] = ip
     CONFIG_FILE.write_text(json.dumps(cfg, indent=2), encoding="utf-8")
+
 
 def load_config() -> dict:
     if CONFIG_FILE.exists():
@@ -30,10 +32,12 @@ def load_config() -> dict:
             pass
     return {}
 
+
 def run_adb(args: List[str]) -> subprocess.CompletedProcess:
     adb_bin = get_binary_paths()["adb"]
     cmd = [str(adb_bin)] + args
     return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+
 
 def pair_device(ip_port: str, code: str) -> Tuple[bool, str]:
     """Pareia com o celular usando a porta efêmera e o código de 6 dígitos."""
@@ -44,12 +48,12 @@ def pair_device(ip_port: str, code: str) -> Tuple[bool, str]:
         save_last_ip(ip_port.split(":")[0])
     return success, out
 
+
 def connect_device(target: str) -> Tuple[bool, str]:
     """Conecta ao serviço principal de depuração Wi-Fi do celular."""
     cfg = load_config()
     last_ip = cfg.get("last_ip", "192.168.18.105")
 
-    # Tratamento de atalhos de porta
     if target.isdigit():
         target = f"{last_ip}:{target}"
     elif target.startswith(":"):
@@ -65,6 +69,7 @@ def connect_device(target: str) -> Tuple[bool, str]:
     success = "connected to" in out.lower()
     return success, out
 
+
 def get_connected_devices() -> List[str]:
     """Retorna os dispositivos Android conectados e ativos."""
     res = run_adb(["devices"])
@@ -75,16 +80,16 @@ def get_connected_devices() -> List[str]:
             devices.append(parts[0])
     return devices
 
+
 def install_apk(device_target: str, apk_path: Path) -> Tuple[bool, str]:
     """Envia e instala um arquivo APK diretamente no celular pelo ar (Wi-Fi)."""
     if not apk_path.exists():
         return False, f"Arquivo não encontrado: {apk_path}"
-
-    # Executa o adb install com flag -r (reinstall preservando dados)
     res = run_adb(["-s", device_target, "install", "-r", str(apk_path.resolve())])
     out = res.stdout.strip() or res.stderr.strip()
     success = "success" in out.lower()
     return success, out
+
 
 def scan_and_auto_connect(ip: str | None = None) -> Tuple[bool, str]:
     """Varre as portas dinâmicas do Android na rede Wi-Fi e conecta sozinho."""
@@ -112,3 +117,74 @@ def scan_and_auto_connect(ip: str | None = None) -> Tuple[bool, str]:
             return True, f"Conectado com sucesso em {target_ip}:{p}!"
 
     return False, "Portas localizadas, mas o celular recusou a conexão."
+
+
+# ─────────────────────────────────────────────────────────────────────
+# Audio Focus helpers (RIT-A / RIT-B)
+# ─────────────────────────────────────────────────────────────────────
+
+def set_appop(
+    device_target: str,
+    package: str,
+    op: str,
+    mode: str,
+) -> Tuple[bool, str]:
+    """
+    Executa 'adb -s <target> shell appops set <pkg> <op> <mode>'.
+    Retorna (sucesso, saída_bruta).
+    """
+    res = run_adb(["-s", device_target, "shell", "appops", "set", package, op, mode])
+    out = (res.stdout.strip() or res.stderr.strip())
+    success = res.returncode == 0 and "error" not in out.lower()
+    return success, out
+
+
+def get_appop(
+    device_target: str,
+    package: str,
+    op: str,
+) -> Tuple[bool, str]:
+    """
+    Executa 'adb -s <target> shell appops get <pkg> <op>'.
+    Retorna (sucesso, valor_atual).
+    """
+    res = run_adb(["-s", device_target, "shell", "appops", "get", package, op])
+    out = (res.stdout.strip() or res.stderr.strip())
+    success = res.returncode == 0
+    return success, out
+
+
+def dumpsys_audio(
+    device_target: str,
+) -> Tuple[bool, str]:
+    """
+    Executa 'adb -s <target> shell dumpsys audio'.
+    Retorna (sucesso, texto_completo).
+    """
+    res = run_adb(["-s", device_target, "shell", "dumpsys", "audio"])
+    out = (res.stdout or res.stderr or "")
+    success = res.returncode == 0 and len(out) > 100
+    return success, out
+
+
+def list_packages_matching(
+    device_target: str,
+    needle: str,
+) -> List[str]:
+    """
+    Lista pacotes instalados cujo nome contém 'needle' (case-insensitive).
+    Útil para o usuário descobrir o nome exato de um app de música.
+    """
+    res = run_adb(["-s", device_target, "shell", "pm", "list", "packages"])
+    if res.returncode != 0:
+        return []
+    needle_lc = needle.lower()
+    matches: List[str] = []
+    for line in res.stdout.splitlines():
+        line = line.strip()
+        if not line.startswith("package:"):
+            continue
+        pkg = line[len("package:"):].strip()
+        if needle_lc in pkg.lower():
+            matches.append(pkg)
+    return sorted(matches)

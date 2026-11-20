@@ -1,15 +1,15 @@
 # -*- coding: utf-8 -*-
 # android_sys/cli/cmd_android.py
-"""
-Zeus: Orquestrador CLI de Comandos para AndroidSys.
+""" Zeus: Orquestrador CLI de Comandos para AndroidSys.
 Suporta Pareamento Wi-Fi, Conexão Direta, Espelhamento sem fio (Scrcpy)
 e Gestão do SDK Mínimo Headless (RIT 1).
-Conformidade: ProDeNov 5.3 (Dry-run por padrão).
-"""
+Conformidade: ProDeNov 5.3 (Dry-run por padrão). """
 from __future__ import annotations
 import click
 from pathlib import Path
-from android_sys.core import installer, adb_manager, scrcpy_runner, sdk_installer, apk_builder
+from android_sys.core import (
+    installer, adb_manager, scrcpy_runner, sdk_installer, apk_builder, audio_policy, audio_monitor
+)
 
 @click.group(name="android")
 def cli():
@@ -225,3 +225,73 @@ def cmd_run(src_dir: str | None):
     adb_manager.run_adb(["-s", target, "shell", "monkey", "-p", "com.doxoade.benzaiten", "-c", "android.intent.category.LAUNCHER", "1"])
     proc = scrcpy_runner.start_scrcpy(target, mode="mirror", max_fps=60, max_size=1024, forward_audio=False)
     proc.wait()
+
+@cli.group("audio")
+def audio_group():
+    """🎵 Foco de áudio, paralelismo de reprodução e monitoramento."""
+    pass
+
+@audio_group.command("patch")
+@click.option("--apps", "-a", required=True,
+              help="Pacotes separados por vírgula (ex: com.spotify.music,com.google.android.youtube).")
+@click.option("--mode", type=click.Choice(audio_policy.AUDIO_MODES),
+              default="mix", show_default=True,
+              help="mix=paralelismo total; duck=abaixa volume; exclusive=padrão Android.")
+@click.option("--apply", "apply_changes", is_flag=True,
+              help="Efetua a alteração real via ADB. Sem isto, DRY-RUN.")
+def cmd_audio_patch(apps: str, mode: str, apply_changes: bool):
+    """Aplica TAKE_AUDIO_FOCUS ignore/allow aos pacotes indicados."""
+    pkg_list = [p.strip() for p in apps.split(",") if p.strip()]
+    modo_str = "EXECUÇÃO REAL" if apply_changes else "DRY-RUN"
+    click.secho(f"\n[*] AudioPatch [{modo_str}] modo='{mode}' pacotes={pkg_list}", fg="cyan", bold=True)
+    ok, msg, logs = audio_policy.apply_audio_policy(
+        packages=pkg_list, mode=mode, dry_run=not apply_changes
+    )
+    for l in logs: click.echo(f"  {l}")
+    cor = "green" if ok and apply_changes else ("cyan" if ok else "red")
+    click.secho(f"\n[{'OK' if ok else 'FALHA'}] {msg}\n", fg=cor, bold=True)
+
+@audio_group.command("restore")
+@click.option("--apps", "-a", required=True, help="Pacotes a reverter (separados por vírgula).")
+def cmd_audio_restore(apps: str):
+    """Reverte TAKE_AUDIO_FOCUS para 'allow' nos pacotes indicados."""
+    pkg_list = [p.strip() for p in apps.split(",") if p.strip()]
+    click.secho(f"\n[*] Restaurando foco padrão para {pkg_list}...", fg="cyan")
+    ok, msg, logs = audio_policy.restore_audio_policy(pkg_list)
+    for l in logs: click.echo(f"  {l}")
+    click.secho(f"\n[{'OK' if ok else 'FALHA'}] {msg}\n",
+                fg="green" if ok else "red", bold=True)
+
+@audio_group.command("probe")
+def cmd_audio_probe():
+    """AudioProbe: mostra a pilha de foco de áudio atual (dumpsys audio)."""
+    click.secho("\n🔍 AudioProbe — Pilha de Foco Atual", fg="cyan", bold=True)
+    holders = audio_policy.list_active_focus_holders()
+    click.echo(audio_policy.format_probe_report(holders))
+
+@audio_group.command("monitor")
+@click.option("--interval", default=1.0, show_default=True, type=float,
+              help="Intervalo de polling (segundos).")
+@click.option("--duration", default=60.0, show_default=True, type=float,
+              help="Duração total do monitoramento (segundos).")
+def cmd_audio_monitor(interval: float, duration: float):
+    """AudioMonitor: observa transições GAIN/LOSS em tempo real."""
+    click.secho(f"\n👁  AudioMonitor [{duration}s @ {interval}s]...", fg="cyan", bold=True)
+    events = audio_monitor.monitor_focus(
+        interval=interval, duration=duration,
+        on_event=lambda e: click.echo(audio_monitor.format_event(e)),
+    )
+    click.secho(f"\n[*] {len(events)} evento(s) capturado(s).", fg="green")
+
+@audio_group.command("apps")
+@click.argument("needle")
+def cmd_audio_apps(needle: str):
+    """Lista pacotes instalados cujo nome contém NEEDLE."""
+    devs = adb_manager.get_connected_devices()
+    if not devs:
+        click.secho("[ERRO] Nenhum dispositivo conectado.", fg="red"); return
+    pkgs = adb_manager.list_packages_matching(devs[0], needle)
+    if not pkgs:
+        click.secho(f"○ Nenhum pacote contém '{needle}'.", fg="yellow"); return
+    for p in pkgs:
+        click.secho(f"  ● {p}", fg="green")
