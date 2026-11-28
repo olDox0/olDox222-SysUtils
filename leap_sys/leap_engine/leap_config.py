@@ -9,7 +9,8 @@ from pathlib import Path
 def generate_conf_content(
     server_name: str,
     client_name: str,
-    position: str = "right"
+    position: str = "right",
+    on_battery: bool = False
 ) -> str:
     dir_map = {
         "right": ("right", "left"),
@@ -18,35 +19,30 @@ def generate_conf_content(
         "below": ("down", "up")
     }
     dir_server_to_client, dir_client_to_server = dir_map.get(position, ("right", "left"))
-
-    # Configuração com Aliases: aceita 'bluebaby' e 'DESKTOP-5NP5BHE' para a mesma tela
-    conf = f"""# ==============================================================================
-# LEAP SYS CONFIGURATION FILE (Aliases Nativos)
-# ==============================================================================
-
-section: screens
+    
+    heartbeat = "15000" if on_battery else "5000"
+    clipboard = "false" if on_battery else "true"
+    
+    conf = f"""section: screens
 \t{server_name}:
-\tbluebaby:
+\t{client_name}:
 end
-
 section: aliases
-\tbluebaby:
+\t{client_name}:
 \t\tDESKTOP-5NP5BHE
 end
-
 section: links
 \t{server_name}:
-\t\t{dir_server_to_client} = bluebaby
-\tbluebaby:
+\t\t{dir_server_to_client} = {client_name}
+\t{client_name}:
 \t\t{dir_client_to_server} = {server_name}
 end
-
 section: options
-\theartbeat = 5000
+\theartbeat = {heartbeat}
 \trelativeMouseMoves = false
 \tscreenSaverSync = true
 \twin32KeepForeground = false
-\tclipboardSharing = true
+\tclipboardSharing = {clipboard}
 \tswitchDelay = 250
 end
 """
@@ -56,10 +52,11 @@ def write_runtime_config(
     conf_dir: Path,
     server_name: str,
     client_name: str,
-    position: str = "right"
+    position: str = "right",
+    on_battery: bool = False
 ) -> Path:
     conf_dir.mkdir(parents=True, exist_ok=True)
     target_path = conf_dir / "leap_runtime.conf"
-    content = generate_conf_content(server_name, client_name, position)
+    content = generate_conf_content(server_name, client_name, position, on_battery)
     target_path.write_text(content, encoding="utf-8")
     return target_path
