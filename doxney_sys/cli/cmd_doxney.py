@@ -1,40 +1,56 @@
 # doxney_sys/cli/cmd_doxney.py
 """
 Interface CLI Click para o subsistema Doxney.
-Integrado ao orquestrador Zeus do SysUtils.
+Suporte Multiplataforma (Windows 10/11 e Android Termux).
 """
 import asyncio
 import os
+import sys
 import click
 from pathlib import Path
 from doxney_sys.config import MAX_FILE_SIZE_BYTES, RECEIVED_DIR
+from doxney_sys.utils.net_tools import get_local_ip
+
+def _get_os_display() -> str:
+    if sys.platform == "win32":
+        return "Windows (IOCP / Proactor)"
+    if "com.termux" in os.environ.get("PREFIX", ""):
+        return "Android Termux (Linux Epoll)"
+    return f"Linux / POSIX ({sys.platform})"
 
 @click.group("doxnet", help="⚡ Doxney: Comunicação e Compartilhamento de Arquivos Local.")
 def cli():
     """Ponto de entrada do subsistema Doxney."""
     pass
 
-@cli.command("status", help="Exibe status da rede e diretórios locais.")
+@cli.command("status", help="Exibe status da rede e diagnóstico local.")
 def cmd_status():
     """Diagnóstico rápido do nó local."""
     from doxney_sys.utils.firewall import FirewallManager
-    from doxney_sys.utils.elevation import is_admin
+    from doxney_sys.utils.elevation import is_admin, IS_WINDOWS
 
     fw_ok = FirewallManager.check_rules()
-    admin_ok = is_admin()
+    my_ip = get_local_ip()
 
     click.secho("\n── [ DOXNEY SYSUTILS NODE ] ──", fg="cyan", bold=True)
+    click.echo(f"  ■ Plataforma             : {_get_os_display()}")
+    click.echo(f"  ■ Meu IP Local           : {my_ip}")
     click.echo(f"  ■ Limite de Arquivo      : {MAX_FILE_SIZE_BYTES / (1024*1024):.0f} MB")
-    click.echo(f"  ■ Administrador (Elevado): {'SIM' if admin_ok else 'NÃO'}")
-    click.echo(f"  ■ Regras no Firewall     : {'CONFIGURADAS' if fw_ok else 'NÃO DETECTADAS'}")
+    click.echo(f"  ■ Privilégios Elevados   : {'SIM' if is_admin() else 'NÃO'}")
+    if IS_WINDOWS:
+        click.echo(f"  ■ Regras de Firewall     : {'CONFIGURADAS' if fw_ok else 'PENDENTES'}")
     click.echo(f"  ■ Pasta de Recebidos     : {RECEIVED_DIR.resolve()}")
     click.secho("  ■ Status                 : Operacional\n", fg="green")
 
-@cli.command("firewall", help="Configura portas UDP e TCP no Firewall do Windows (Elevado).")
+@cli.command("firewall", help="Configura portas no Firewall do Windows (Elevado).")
 def cmd_firewall():
-    """Configura regras de tráfego de entrada no Windows."""
-    from doxney_sys.utils.elevation import is_admin, elevate
+    """Configura regras de tráfego de entrada."""
+    from doxney_sys.utils.elevation import is_admin, elevate, IS_WINDOWS
     from doxney_sys.utils.firewall import FirewallManager
+
+    if not IS_WINDOWS:
+        click.secho("Termux/Linux: Portas locais não necessitam de configuração no Firewall.", fg="green")
+        return
 
     if not is_admin():
         click.secho("[!] Solicitando permissão de Administrador (UAC)...", fg="yellow")
@@ -43,7 +59,7 @@ def cmd_firewall():
             click.echo("Processo de elevação concluído.")
             return
         except Exception as e:
-            click.secho(f"✖ Erro ao solicitar elevação: {e}", fg="red")
+            click.secho(f"✖ Erro na elevação: {e}", fg="red")
             return
 
     ok, msg = FirewallManager.apply_rules()
@@ -54,11 +70,26 @@ def cmd_firewall():
 
 @cli.command("run", help="Inicia o nó Doxney em primeiro plano (Beacon + TCP Server).")
 def cmd_run():
-    """Mantém o nó vivo e visível na sub-rede."""
+    """Mantém o nó vivo, escuta mensagens e transfere arquivos."""
     from doxney_sys.discovery.beacon import DiscoveryBeacon
     from doxney_sys.transport.server import NodeServer
+    from doxney_sys.utils.firewall import FirewallManager
+    from doxney_sys.utils.elevation import IS_WINDOWS
 
-    node_name = f"WinNode-{os.getlogin()}"
+    # Auto-verificação de Firewall no Windows
+    if IS_WINDOWS and not FirewallManager.check_rules():
+        click.secho("⚠ [AVISO] Portas do Doxney não estão registradas no Firewall do Windows!", fg="yellow", bold=True)
+        if click.confirm("Deseja aplicar as regras de Firewall agora?", default=True):
+            from doxney_sys.utils.elevation import elevate, is_admin
+            if not is_admin():
+                elevate(["doxnet", "firewall"])
+                click.echo("Aguarde a conclusão da janela UAC e reinicie o run.")
+                return
+            FirewallManager.apply_rules()
+
+    node_user = os.environ.get("USER") or os.environ.get("USERNAME") or "Node"
+    node_name = f"WinNode-{node_user}" if IS_WINDOWS else f"TermuxNode-{node_user}"
+    my_ip = get_local_ip()
 
     async def _main():
         beacon = DiscoveryBeacon(node_name=node_name)
@@ -68,9 +99,10 @@ def cmd_run():
         await beacon.start()
 
         click.secho(f"\n🚀 Nó Doxney ativo: [{beacon.node_id}] '{node_name}'", fg="green", bold=True)
-        click.echo("  ■ UDP Discovery: Porta 47880")
-        click.echo("  ■ TCP Server   : Porta 47881")
-        click.secho("Pressione Ctrl+C para encerrar...\n", fg="cyan")
+        click.secho(f"  ■ Meu IP de Conexão : {my_ip}", fg="cyan", bold=True)
+        click.echo("  ■ UDP Discovery     : Porta 47880")
+        click.echo("  ■ TCP Server        : Porta 47881")
+        click.secho("Pressione Ctrl+C para encerrar...\n", fg="white")
 
         try:
             while True:
@@ -87,6 +119,31 @@ def cmd_run():
     except KeyboardInterrupt:
         pass
 
+@cli.command("peers", help="Escuta a rede local e lista os nós ativos.")
+@click.option("--timeout", "-t", default=5, help="Tempo de escuta em segundos (Padrão: 5s).")
+def cmd_peers(timeout):
+    """Rastreia vizinhos na LAN via UDP Broadcast."""
+    from doxney_sys.discovery.beacon import DiscoveryBeacon
+    
+    async def _run():
+        click.secho(f"\n🔍 Escutando anúncios na rede local por {timeout}s...", fg="yellow")
+        beacon = DiscoveryBeacon(node_name="Scanner")
+        await beacon.start()
+        try:
+            await asyncio.sleep(timeout)
+            active = beacon.peers.get_active()
+            if not active:
+                click.secho("✖ Nenhum nó localizado na sub-rede.", fg="red")
+            else:
+                click.secho(f"✔ {len(active)} nó(s) encontrado(s):", fg="green", bold=True)
+                for peer in active:
+                    click.echo(f"  ■ [{peer.node_id}] {peer.name} -> {peer.ip}:{peer.tcp_port}")
+            print()
+        finally:
+            await beacon.stop()
+
+    asyncio.run(_run())
+
 @cli.command("msg", help="Envia mensagem de texto para outro nó.")
 @click.argument("target_ip")
 @click.argument("text")
@@ -95,7 +152,7 @@ def cmd_msg(target_ip, text):
     from doxney_sys.transport.client import NodeClient
 
     async def _send():
-        sender = f"WinNode-{os.getlogin()}"
+        sender = f"Node-{os.environ.get('USERNAME') or os.environ.get('USER') or 'Client'}"
         client = NodeClient(target_ip=target_ip)
         try:
             await client.send_message(text, sender)
