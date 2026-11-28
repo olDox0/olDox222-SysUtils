@@ -1,10 +1,12 @@
 # doxney_sys/transport/server.py
 """
-Servidor TCP de Comunicação e Controle para nós Doxney.
-Escuta conexões e gerencia requisições assíncronas no Windows (IOCP).
+Servidor TCP de Comunicação e Recepção STRAP de Arquivos.
+Garante controle de cota (<=100MB), gravação em chunks e integridade SHA-256.
 """
 import asyncio
-from doxney_sys.config import DEFAULT_DATA_PORT
+import hashlib
+from pathlib import Path
+from doxney_sys.config import DEFAULT_DATA_PORT, MAX_FILE_SIZE_BYTES, RECEIVED_DIR, TEMP_DIR, ensure_storage
 from doxney_sys.transport.framing import FramingProtocol, MsgType
 
 class NodeServer:
@@ -12,20 +14,87 @@ class NodeServer:
         self.host = host
         self.port = port
         self.server = None
+        self._transfers = {}  # file_id: {path, hasher, expected_size, expected_hash, received}
+        ensure_storage()
 
     async def handle_client(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter):
-        """Trata requisições recebidas via TCP."""
         addr = writer.get_extra_info("peername")
         try:
             while not reader.at_eof():
-                msg_type, payload = await FramingProtocol.read_frame(reader)
+                msg_type, meta, payload = await FramingProtocol.decode_frame(reader)
                 
+                # ── 1. PING / HEARTBEAT ──
                 if msg_type == MsgType.PING:
-                    response = FramingProtocol.pack(MsgType.PONG, {"ack": True})
-                    writer.write(response)
+                    writer.write(FramingProtocol.encode_frame(MsgType.PONG, {"ack": True}))
                     await writer.drain()
+
+                # ── 2. MENSAGEM DE CHAT ──
                 elif msg_type == MsgType.TEXT_MSG:
-                    print(f"\n💬 [{addr[0]}] Mensagem: {payload.get('text')}")
+                    sender = meta.get("from", addr[0])
+                    print(f"\n💬 [{sender}] {meta.get('text')}")
+
+                # ── 3. OFERTA DE ARQUIVO (QUOTA CHECK) ──
+                elif msg_type == MsgType.FILE_OFFER:
+                    file_id = meta["file_id"]
+                    filename = Path(meta["name"]).name  # Sanitização contra Path Traversal
+                    size = meta["size"]
+                    sha256 = meta["sha256"]
+
+                    if size > MAX_FILE_SIZE_BYTES:
+                        resp = FramingProtocol.encode_frame(
+                            MsgType.ERROR,
+                            {"error": f"Arquivo excede o teto estrito de 100MB ({size} bytes)"}
+                        )
+                        writer.write(resp)
+                        await writer.drain()
+                        continue
+
+                    part_file = TEMP_DIR / f"{file_id}.doxpart"
+                    self._transfers[file_id] = {
+                        "final_name": filename,
+                        "path": part_file,
+                        "hasher": hashlib.sha256(),
+                        "expected_size": size,
+                        "expected_hash": sha256,
+                        "received": 0,
+                        "file_obj": open(part_file, "wb")
+                    }
+
+                    writer.write(FramingProtocol.encode_frame(MsgType.FILE_ACK, {"file_id": file_id, "ready": True}))
+                    await writer.drain()
+                    print(f"\n📥 [RECEBENDO] {filename} ({size / (1024*1024):.2f} MB)...")
+
+                # ── 4. CHUNKS DO ARQUIVO ──
+                elif msg_type == MsgType.FILE_CHUNK:
+                    file_id = meta["file_id"]
+                    t = self._transfers.get(file_id)
+                    if t:
+                        t["file_obj"].write(payload)
+                        t["hasher"].update(payload)
+                        t["received"] += len(payload)
+
+                # ── 5. FINALIZAÇÃO E VALIDAÇÃO DE INTEGRIDADE ──
+                elif msg_type == MsgType.FILE_END:
+                    file_id = meta["file_id"]
+                    t = self._transfers.pop(file_id, None)
+                    if t:
+                        t["file_obj"].close()
+                        calc_hash = t["hasher"].hexdigest()
+                        
+                        if calc_hash.lower() == t["expected_hash"].lower():
+                            dest = RECEIVED_DIR / t["final_name"]
+                            # Evita sobrescrita silenciosa no Windows
+                            if dest.exists():
+                                dest = RECEIVED_DIR / f"{dest.stem}_{file_id[:4]}{dest.suffix}"
+                            t["path"].rename(dest)
+                            print(f"\n✔ [CONCLUÍDO] Arquivo salvo em: {dest.name}")
+                            writer.write(FramingProtocol.encode_frame(MsgType.FILE_ACK, {"file_id": file_id, "success": True}))
+                        else:
+                            t["path"].unlink(missing_ok=True)
+                            print(f"\n✖ [CORROMPIDO] Falha de SHA-256 no arquivo {t['final_name']}!")
+                            writer.write(FramingProtocol.encode_frame(MsgType.ERROR, {"error": "Falha na verificação de integridade"}))
+                        await writer.drain()
+
         except (asyncio.IncompleteReadError, ConnectionResetError):
             pass
         finally:
