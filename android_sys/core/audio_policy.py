@@ -9,12 +9,9 @@ Responsável por:
      via ADB, para permitir múltiplas fontes de áudio simultâneas.
   3. Persistir o estado em data/android_config.json (chave "audio").
 
-REGRA EMPÍRICA (testada no Galaxy A22 / One UI Core / Android 13):
-  - Apps que TOLERAM TAKE_AUDIO_FOCUS=ignore (continuam a tocar):
-      VLC (confirmado), Spotify/YouTube Music (prováveis).
-  - Apps que NÃO toleram (param ao receber negação de foco):
-      Vivaldi, Firefox, navegadores em geral.
-  Ao aplicar 'ignore', o SysUtils avisa se o pacote não está na lista segura.
+O modo 'mix' NÃO pede foco exclusivo -> Spotify + NeoGUI tocam juntos.
+O modo 'duck' pede foco MAY_DUCK -> outros apps abaixam volume.
+O modo 'exclusive' é o padrão Android -> outros apps pausam.
 """
 from __future__ import annotations
 import json
@@ -29,17 +26,6 @@ CONFIG_FILE = PROJECT_ROOT / "data" / "android_config.json"
 
 AUDIO_MODES = ("exclusive", "duck", "mix")
 APPOP_KEY = "TAKE_AUDIO_FOCUS"
-
-# Pacotes CONFIRMADOS como seguros para 'ignore' (continuam a tocar)
-KNOWN_IGNORE_SAFE: Tuple[str, ...] = (
-    "org.videolan.vlc",
-)
-
-# Pacotes PROVÁVEIS (relatos de projetos similares, mas não testados aqui)
-KNOWN_IGNORE_SUSPECTED: Tuple[str, ...] = (
-    "com.spotify.music",
-    "com.google.android.apps.youtube.music",
-)
 
 
 # ─────────────────────────────────────────────────────────────────────
@@ -86,20 +72,6 @@ def resolve_audio_mode() -> str:
     return load_audio_config().get("mode", "mix")
 
 
-def is_ignore_safe(package: str) -> Optional[str]:
-    """
-    Classifica um pacote para 'ignore':
-      'safe'      -> confirmado (VLC)
-      'suspected' -> provável (Spotify, YT Music)
-      None        -> não recomendado (browsers, etc.)
-    """
-    if package in KNOWN_IGNORE_SAFE:
-        return "safe"
-    if package in KNOWN_IGNORE_SUSPECTED:
-        return "suspected"
-    return None
-
-
 # ─────────────────────────────────────────────────────────────────────
 # Geração de comandos appops
 # ─────────────────────────────────────────────────────────────────────
@@ -114,6 +86,9 @@ def build_appops_commands(
     mode 'mix'  -> TAKE_AUDIO_FOCUS ignore  (libera paralelismo)
     mode 'duck' -> TAKE_AUDIO_FOCUS ignore  (idêntico no AppOp; duck é via AudioFocusRequest)
     mode 'exclusive' -> TAKE_AUDIO_FOCUS allow (restaura comportamento padrão)
+
+    Retorna algo como:
+      [["shell","appops","set","com.spotify.music","TAKE_AUDIO_FOCUS","ignore"], ...]
     """
     target_value = "allow" if mode == "exclusive" else "ignore"
     return [
@@ -136,14 +111,10 @@ def apply_audio_policy(
     packages: List[str],
     mode: str,
     dry_run: bool = True,
-    safe_only: bool = False,
-    restart: bool = False,
 ) -> Tuple[bool, str, List[str]]:
     """
     Executa (ou simula) a aplicação da política de áudio.
-
-    safe_only=True: recusa pacotes fora de KNOWN_IGNORE_SAFE/SUSPECTED (só em 'mix'/'duck').
-    restart=True:   faz 'am force-stop' nos pacotes após aplicar (só em '--apply').
+    Usa adb_manager.run_adb para cada comando gerado.
     """
     logs: List[str] = []
     if mode not in AUDIO_MODES:
@@ -155,24 +126,9 @@ def apply_audio_policy(
     logs.append(f"Modo: {mode} -> TAKE_AUDIO_FOCUS={target_value}")
     logs.append(f"Pacotes: {', '.join(packages)}")
 
-    # Filtro safe_only (só para ignore)
-    if safe_only and target_value == "ignore":
-        unsafe = [p for p in packages if is_ignore_safe(p) is None]
-        if unsafe:
-            return False, (
-                f"Pacotes fora da lista segura (recusados por --safe-only): "
-                f"{', '.join(unsafe)}. Use 'audio known' para ver a lista."
-            ), logs
-        for p in packages:
-            kind = is_ignore_safe(p)
-            if kind == "suspected":
-                logs.append(f"  ⚠ {p}: provável (não confirmado)")
-
     if dry_run:
         for pkg in packages:
             logs.append(f"  [DRY] adb shell appops set {pkg} {APPOP_KEY} {target_value}")
-        if restart:
-            logs.append(f"  [DRY] adb shell am force-stop <pkg> (após apply)")
         return True, f"Simulação OK ({len(packages)} pacote(s)). Use --apply para efetivar.", logs
 
     device = _get_target_device()
@@ -192,22 +148,11 @@ def apply_audio_policy(
     if failed:
         return False, f"{len(failed)}/{len(packages)} pacote(s) falharam: {', '.join(failed)}", logs
 
+    # Persiste config só se tudo OK
     ok_cfg, msg_cfg = save_audio_config(mode, packages)
     logs.append(f"  {msg_cfg}")
 
-    # Restart (force-stop) para forçar releitura do appops
-    if restart:
-        logs.append("[*] Reiniciando apps (force-stop)...")
-        for pkg in packages:
-            res = adb_manager.run_adb(["-s", device, "shell", "am", "force-stop", pkg])
-            if res.returncode == 0:
-                logs.append(f"  ↻ {pkg}: parado (reabra para efeito)")
-            else:
-                logs.append(f"  ⚠ {pkg}: force-stop falhou")
-
-    return True, f"Política aplicada em {len(packages)} pacote(s)." + (
-        " Apps reiniciados." if restart else " Reinicie os apps para efeito."
-    ), logs
+    return True, f"Política aplicada em {len(packages)} pacote(s). Reinicie os apps para efeito.", logs
 
 
 def restore_audio_policy(
@@ -254,6 +199,10 @@ def list_active_focus_holders() -> List[Dict]:
         return []
 
     holders: List[Dict] = []
+    # Formato típico do dumpsys audio (Android 13):
+    #   Audio Focus stack entries (last is top of stack):
+    #     source:android.os.BinderProxy@...  -- pack:com.spotify.music  -- gain:GAIN  -- ...
+    #   Ou:  "pack:com.foo.bar" e "gain:GAIN_TRANSIENT" em linhas separadas.
     in_focus_section = False
     current: Dict = {}
     for line in raw.splitlines():
@@ -262,9 +211,11 @@ def list_active_focus_holders() -> List[Dict]:
             in_focus_section = True
             continue
         if in_focus_section and not stripped:
+            # fim da secção
             if current:
                 holders.append(current)
                 current = {}
+            # Heurística: 2 linhas em branco consecutivas encerram a secção
             continue
         if not in_focus_section:
             continue
