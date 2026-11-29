@@ -1,9 +1,10 @@
 # doxney_sys/cli/cmd_doxney.py
 """
 Interface CLI Click para o subsistema Doxney.
-Suporte Multiplataforma (Windows 10/11 e Android Termux).
+Suporte Multiplataforma, Auto-Resolve de Node ID e Streaming STRAP.
 """
 import asyncio
+import ipaddress
 import os
 import sys
 import click
@@ -17,6 +18,36 @@ def _get_os_display() -> str:
     if "com.termux" in os.environ.get("PREFIX", ""):
         return "Android Termux (Linux Epoll)"
     return f"Linux / POSIX ({sys.platform})"
+
+def _is_ip(target: str) -> bool:
+    try:
+        ipaddress.ip_address(target)
+        return True
+    except ValueError:
+        return False
+
+async def _resolve_target(target: str, timeout: float = 3.0) -> tuple[str, int]:
+    """Resolve IP direto ou busca o IP do nó via Node ID na rede local."""
+    if _is_ip(target):
+        from doxney_sys.config import DEFAULT_DATA_PORT
+        return target, DEFAULT_DATA_PORT
+
+    click.echo(f"🔍 Procurando nó [{target}] na sub-rede via Broadcast UDP...")
+    from doxney_sys.discovery.beacon import DiscoveryBeacon
+    beacon = DiscoveryBeacon(node_name="TargetResolver")
+    await beacon.start()
+    try:
+        start_time = asyncio.get_event_loop().time()
+        while (asyncio.get_event_loop().time() - start_time) < timeout:
+            await asyncio.sleep(0.3)
+            for peer in beacon.peers.get_active():
+                if peer.node_id.lower().startswith(target.lower()):
+                    click.secho(f"✔ Nó localizado: [{peer.node_id}] {peer.name} no IP {peer.ip}", fg="green")
+                    return peer.ip, peer.tcp_port
+    finally:
+        await beacon.stop()
+
+    raise ConnectionError(f"Nenhum nó com ID ou prefixo '{target}' respondeu após {timeout}s.")
 
 @click.group("doxnet", help="⚡ Doxney: Comunicação e Compartilhamento de Arquivos Local.")
 def cli():
@@ -76,7 +107,6 @@ def cmd_run():
     from doxney_sys.utils.firewall import FirewallManager
     from doxney_sys.utils.elevation import IS_WINDOWS
 
-    # Auto-verificação de Firewall no Windows
     if IS_WINDOWS and not FirewallManager.check_rules():
         click.secho("⚠ [AVISO] Portas do Doxney não estão registradas no Firewall do Windows!", fg="yellow", bold=True)
         if click.confirm("Deseja aplicar as regras de Firewall agora?", default=True):
@@ -144,28 +174,29 @@ def cmd_peers(timeout):
 
     asyncio.run(_run())
 
-@cli.command("msg", help="Envia mensagem de texto para outro nó.")
-@click.argument("target_ip")
+@cli.command("msg", help="Envia mensagem de texto para outro nó (por IP ou Node ID).")
+@click.argument("target")
 @click.argument("text")
-def cmd_msg(target_ip, text):
-    """Envia mensagem direta."""
+def cmd_msg(target, text):
+    """Envia mensagem direta resolvendo IP ou Node ID."""
     from doxney_sys.transport.client import NodeClient
 
     async def _send():
-        sender = f"Node-{os.environ.get('USERNAME') or os.environ.get('USER') or 'Client'}"
-        client = NodeClient(target_ip=target_ip)
         try:
+            ip, port = await _resolve_target(target)
+            sender = f"Node-{os.environ.get('USERNAME') or os.environ.get('USER') or 'Client'}"
+            client = NodeClient(target_ip=ip, port=port)
             await client.send_message(text, sender)
-            click.secho(f"✔ Mensagem entregue a {target_ip}!", fg="green")
+            click.secho(f"✔ Mensagem entregue a [{target}] ({ip})!", fg="green")
         except Exception as e:
-            click.secho(f"✖ Falha ao conectar em {target_ip}: {e}", fg="red")
+            click.secho(f"✖ Falha na comunicação: {e}", fg="red")
 
     asyncio.run(_send())
 
-@cli.command("send", help="Transmite um arquivo (até 100MB) para outro nó.")
-@click.argument("target_ip")
+@cli.command("send", help="Transmite arquivo (até 100MB) para outro nó (por IP ou Node ID).")
+@click.argument("target")
 @click.argument("file_path", type=click.Path(exists=True, dir_okay=False))
-def cmd_send(target_ip, file_path):
+def cmd_send(target, file_path):
     """Envia arquivo via streaming STRAP com verificação SHA-256."""
     from doxney_sys.transport.client import NodeClient
 
@@ -176,13 +207,15 @@ def cmd_send(target_ip, file_path):
         click.echo(f"\r  Progresso: {pct:.1f}% ({sent/(1024*1024):.2f}/{total/(1024*1024):.2f} MB)", nl=False)
 
     async def _send():
-        client = NodeClient(target_ip=target_ip)
-        click.secho(f"\n📤 Enviando '{path.name}' para {target_ip}...", fg="yellow")
         try:
+            ip, port = await _resolve_target(target)
+            client = NodeClient(target_ip=ip, port=port)
+            click.secho(f"\n📤 Enviando '{path.name}' para [{target}] ({ip})...", fg="yellow")
+            
             success = await client.send_file(path, progress_callback=_progress)
             print()
             if success:
-                click.secho(f"✔ Arquivo '{path.name}' enviado e validado com sucesso!", fg="green", bold=True)
+                click.secho(f"✔ Arquivo '{path.name}' entregue e verificado com sucesso!", fg="green", bold=True)
             else:
                 click.secho("✖ Falha na validação final do arquivo no destino.", fg="red")
         except Exception as e:
