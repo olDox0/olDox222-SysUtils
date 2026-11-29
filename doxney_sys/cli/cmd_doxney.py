@@ -1,7 +1,7 @@
 # doxney_sys/cli/cmd_doxney.py
 """
 Interface CLI Click para o subsistema Doxney.
-Suporte Multiplataforma, Auto-Resolve de Node ID e Streaming STRAP.
+Resolução Soberana por Codinomes (apricot, blueberry, catoupole, etc.).
 """
 import asyncio
 import ipaddress
@@ -10,6 +10,7 @@ import sys
 import click
 from pathlib import Path
 from doxney_sys.config import MAX_FILE_SIZE_BYTES, RECEIVED_DIR
+from doxney_sys.core.identity import NodeIdentity
 from doxney_sys.utils.net_tools import get_local_ip
 
 def _get_os_display() -> str:
@@ -26,33 +27,46 @@ def _is_ip(target: str) -> bool:
     except ValueError:
         return False
 
-async def _resolve_target(target: str, timeout: float = 3.0) -> tuple[str, int]:
-    """Resolve IP direto ou busca o IP do nó via Node ID na rede local."""
+async def _resolve_target(target: str, timeout: float = 3.5) -> tuple[str, int]:
+    """Resolve IP direto ou busca na sub-rede por Codinome / Node ID."""
     if _is_ip(target):
         from doxney_sys.config import DEFAULT_DATA_PORT
         return target, DEFAULT_DATA_PORT
 
-    click.echo(f"🔍 Procurando nó [{target}] na sub-rede via Broadcast UDP...")
+    click.echo(f"🔍 Procurando nó '{target}' na sub-rede via Broadcast UDP...")
     from doxney_sys.discovery.beacon import DiscoveryBeacon
-    beacon = DiscoveryBeacon(node_name="TargetResolver")
+    beacon = DiscoveryBeacon()
     await beacon.start()
     try:
         start_time = asyncio.get_event_loop().time()
         while (asyncio.get_event_loop().time() - start_time) < timeout:
             await asyncio.sleep(0.3)
-            for peer in beacon.peers.get_active():
-                if peer.node_id.lower().startswith(target.lower()):
-                    click.secho(f"✔ Nó localizado: [{peer.node_id}] {peer.name} no IP {peer.ip}", fg="green")
-                    return peer.ip, peer.tcp_port
+            peer = beacon.peers.match(target)
+            if peer:
+                click.secho(f"✔ Nó localizado: [{peer.codename}] ({peer.node_id}) no IP {peer.ip}", fg="green")
+                return peer.ip, peer.tcp_port
     finally:
         await beacon.stop()
 
-    raise ConnectionError(f"Nenhum nó com ID ou prefixo '{target}' respondeu após {timeout}s.")
+    raise ConnectionError(f"Nenhum nó ativo com codinome ou ID '{target}' respondeu após {timeout}s.")
 
 @click.group("doxnet", help="⚡ Doxney: Comunicação e Compartilhamento de Arquivos Local.")
 def cli():
     """Ponto de entrada do subsistema Doxney."""
     pass
+
+@cli.command("name", help="Exibe ou define o codinome permanente deste nó.")
+@click.argument("new_name", required=False)
+def cmd_name(new_name):
+    """Consulta ou altera o codinome persistente."""
+    if new_name:
+        ident = NodeIdentity.load_or_create(custom_name=new_name)
+        click.secho(f"✔ Codinome deste nó definido como: '{ident.codename}'", fg="green", bold=True)
+    else:
+        ident = NodeIdentity.load_or_create()
+        click.secho(f"\n  ■ Codinome Atual : {ident.codename}", fg="cyan", bold=True)
+        click.echo(f"  ■ Node ID Fixo   : {ident.node_id}")
+        click.echo("  💡 Para alterar: sysutils doxnet name <novo_codinome>\n")
 
 @cli.command("status", help="Exibe status da rede e diagnóstico local.")
 def cmd_status():
@@ -60,12 +74,15 @@ def cmd_status():
     from doxney_sys.utils.firewall import FirewallManager
     from doxney_sys.utils.elevation import is_admin, IS_WINDOWS
 
+    ident = NodeIdentity.load_or_create()
     fw_ok = FirewallManager.check_rules()
     my_ip = get_local_ip()
 
     click.secho("\n── [ DOXNEY SYSUTILS NODE ] ──", fg="cyan", bold=True)
-    click.echo(f"  ■ Plataforma             : {_get_os_display()}")
+    click.echo(f"  ■ Codinome Local         : {ident.codename.upper()}")
+    click.echo(f"  ■ Node ID                : {ident.node_id}")
     click.echo(f"  ■ Meu IP Local           : {my_ip}")
+    click.echo(f"  ■ Plataforma             : {_get_os_display()}")
     click.echo(f"  ■ Limite de Arquivo      : {MAX_FILE_SIZE_BYTES / (1024*1024):.0f} MB")
     click.echo(f"  ■ Privilégios Elevados   : {'SIM' if is_admin() else 'NÃO'}")
     if IS_WINDOWS:
@@ -100,8 +117,9 @@ def cmd_firewall():
         click.secho(f"✖ {msg}", fg="red")
 
 @cli.command("run", help="Inicia o nó Doxney em primeiro plano (Beacon + TCP Server).")
-def cmd_run():
-    """Mantém o nó vivo, escuta mensagens e transfere arquivos."""
+@click.option("--name", "-n", "custom_name", help="Substitui o codinome temporariamente nesta execução.")
+def cmd_run(custom_name):
+    """Mantém o nó vivo com seu codinome na sub-rede."""
     from doxney_sys.discovery.beacon import DiscoveryBeacon
     from doxney_sys.transport.server import NodeServer
     from doxney_sys.utils.firewall import FirewallManager
@@ -117,18 +135,19 @@ def cmd_run():
                 return
             FirewallManager.apply_rules()
 
-    node_user = os.environ.get("USER") or os.environ.get("USERNAME") or "Node"
-    node_name = f"WinNode-{node_user}" if IS_WINDOWS else f"TermuxNode-{node_user}"
+    ident = NodeIdentity.load_or_create(custom_name=custom_name)
+    user = os.environ.get("USER") or os.environ.get("USERNAME") or "User"
+    display_name = f"{ident.codename} ({user})"
     my_ip = get_local_ip()
 
     async def _main():
-        beacon = DiscoveryBeacon(node_name=node_name)
+        beacon = DiscoveryBeacon(identity=ident, node_name=display_name)
         server = NodeServer()
         
         await server.start()
         await beacon.start()
 
-        click.secho(f"\n🚀 Nó Doxney ativo: [{beacon.node_id}] '{node_name}'", fg="green", bold=True)
+        click.secho(f"\n🚀 Nó Doxney ativo: [{ident.codename.upper()}] ({ident.node_id})", fg="green", bold=True)
         click.secho(f"  ■ Meu IP de Conexão : {my_ip}", fg="cyan", bold=True)
         click.echo("  ■ UDP Discovery     : Porta 47880")
         click.echo("  ■ TCP Server        : Porta 47881")
@@ -149,7 +168,7 @@ def cmd_run():
     except KeyboardInterrupt:
         pass
 
-@cli.command("peers", help="Escuta a rede local e lista os nós ativos.")
+@cli.command("peers", help="Escuta a rede local e lista os nós ativos com seus codinomes.")
 @click.option("--timeout", "-t", default=5, help="Tempo de escuta em segundos (Padrão: 5s).")
 def cmd_peers(timeout):
     """Rastreia vizinhos na LAN via UDP Broadcast."""
@@ -157,7 +176,7 @@ def cmd_peers(timeout):
     
     async def _run():
         click.secho(f"\n🔍 Escutando anúncios na rede local por {timeout}s...", fg="yellow")
-        beacon = DiscoveryBeacon(node_name="Scanner")
+        beacon = DiscoveryBeacon()
         await beacon.start()
         try:
             await asyncio.sleep(timeout)
@@ -167,24 +186,25 @@ def cmd_peers(timeout):
             else:
                 click.secho(f"✔ {len(active)} nó(s) encontrado(s):", fg="green", bold=True)
                 for peer in active:
-                    click.echo(f"  ■ [{peer.node_id}] {peer.name} -> {peer.ip}:{peer.tcp_port}")
+                    click.echo(f"  ■ [{peer.codename.upper()}] ({peer.node_id}) -> {peer.ip}:{peer.tcp_port} ({peer.name})")
             print()
         finally:
             await beacon.stop()
 
     asyncio.run(_run())
 
-@cli.command("msg", help="Envia mensagem de texto para outro nó (por IP ou Node ID).")
+@cli.command("msg", help="Envia mensagem de texto para outro nó por Codinome ou IP.")
 @click.argument("target")
 @click.argument("text")
 def cmd_msg(target, text):
-    """Envia mensagem direta resolvendo IP ou Node ID."""
+    """Envia mensagem direta."""
     from doxney_sys.transport.client import NodeClient
 
     async def _send():
         try:
             ip, port = await _resolve_target(target)
-            sender = f"Node-{os.environ.get('USERNAME') or os.environ.get('USER') or 'Client'}"
+            ident = NodeIdentity.load_or_create()
+            sender = ident.codename
             client = NodeClient(target_ip=ip, port=port)
             await client.send_message(text, sender)
             click.secho(f"✔ Mensagem entregue a [{target}] ({ip})!", fg="green")
@@ -193,7 +213,7 @@ def cmd_msg(target, text):
 
     asyncio.run(_send())
 
-@cli.command("send", help="Transmite arquivo (até 100MB) para outro nó (por IP ou Node ID).")
+@cli.command("send", help="Transmite arquivo (até 100MB) para outro nó por Codinome ou IP.")
 @click.argument("target")
 @click.argument("file_path", type=click.Path(exists=True, dir_okay=False))
 def cmd_send(target, file_path):
