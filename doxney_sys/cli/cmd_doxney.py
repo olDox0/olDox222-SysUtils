@@ -28,10 +28,16 @@ def _is_ip(target: str) -> bool:
         return False
 
 async def _resolve_target(target: str, timeout: float = 3.5) -> tuple[str, int]:
-    """Resolve IP direto ou busca na sub-rede por Codinome / Node ID."""
+    """Resolve IP direto, Loopback ou busca na sub-rede por Codinome / Node ID."""
+    from doxney_sys.config import DEFAULT_DATA_PORT
+    
     if _is_ip(target):
-        from doxney_sys.config import DEFAULT_DATA_PORT
         return target, DEFAULT_DATA_PORT
+
+    # Auto-envio / Loopback: se mandar para o próprio codinome
+    ident = NodeIdentity.load_or_create()
+    if target.strip().lower() in [ident.codename, ident.node_id.lower()]:
+        return "127.0.0.1", DEFAULT_DATA_PORT
 
     click.echo(f"🔍 Procurando nó '{target}' na sub-rede via Broadcast UDP...")
     from doxney_sys.discovery.beacon import DiscoveryBeacon
@@ -41,9 +47,9 @@ async def _resolve_target(target: str, timeout: float = 3.5) -> tuple[str, int]:
         start_time = asyncio.get_event_loop().time()
         while (asyncio.get_event_loop().time() - start_time) < timeout:
             await asyncio.sleep(0.3)
-            peer = beacon.peers.match(target)
+            peer = beacon.peers.find_peer(target)
             if peer:
-                click.secho(f"✔ Nó localizado: [{peer.codename}] ({peer.node_id}) no IP {peer.ip}", fg="green")
+                click.secho(f"✔ Nó localizado: [{peer.codename.upper()}] no IP {peer.ip}", fg="green")
                 return peer.ip, peer.tcp_port
     finally:
         await beacon.stop()

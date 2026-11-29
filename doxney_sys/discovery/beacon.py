@@ -1,7 +1,7 @@
 # doxney_sys/discovery/beacon.py
 """
-Motor de Descoberta UDP (Broadcast) com Propagação de Codinomes.
-Implementa o protocolo assíncrono para emissão e recepção contínua de beacons.
+Motor de Descoberta UDP (Broadcast) com SO_REUSEADDR no Windows.
+Permite múltiplos processos escutando e transmitindo simultaneamente sem conflito 10048.
 """
 import asyncio
 import json
@@ -50,9 +50,9 @@ class DiscoveryBeacon:
     def _handle_packet(self, payload: dict, addr: tuple):
         sender_id = payload.get("node_id")
         if sender_id == self.node_id:
-            return  # Ignora eco próprio
+            return
         
-        self.peers.upsert(
+        self.peers.register_peer(
             node_id=sender_id,
             codename=payload.get("codename", "unknown"),
             name=payload.get("name", "Unknown"),
@@ -61,14 +61,22 @@ class DiscoveryBeacon:
             meta=payload.get("meta", {})
         )
 
-    def _create_sender_socket(self) -> socket.socket:
+    def _create_bound_socket(self) -> socket.socket:
+        """Cria socket reutilizável imune ao WinError 10048."""
         sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
         sock.setblocking(False)
+        try:
+            sock.bind(("0.0.0.0", self.udp_port))
+        except Exception:
+            pass
         return sock
 
     async def _broadcast_loop(self):
-        sock = self._create_sender_socket()
+        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+        sock.setblocking(False)
         loop = asyncio.get_running_loop()
         
         while self._running:
@@ -91,10 +99,10 @@ class DiscoveryBeacon:
     async def start(self):
         self._running = True
         loop = asyncio.get_running_loop()
+        sock = self._create_bound_socket()
         self._transport, _ = await loop.create_datagram_endpoint(
             lambda: BeaconProtocol(self._handle_packet),
-            local_addr=("0.0.0.0", self.udp_port),
-            reuse_port=False
+            sock=sock
         )
         self._broadcast_task = asyncio.create_task(self._broadcast_loop())
 
@@ -108,5 +116,5 @@ class DiscoveryBeacon:
 if __name__ == "__main__":
     async def _test():
         b = DiscoveryBeacon()
-        print(f"[TESTE] Beacon gerado com Codinome: {b.codename} ({b.node_id})")
+        print(f"[TESTE] Beacon pronto: {b.codename}")
     asyncio.run(_test())
