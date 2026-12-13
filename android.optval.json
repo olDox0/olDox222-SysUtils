@@ -1,0 +1,556 @@
+[
+  {
+    "file": "android_sys/cli/cmd_android.py",
+    "candidates": [
+      {
+        "file": "android_sys/cli/cmd_android.py",
+        "function": "cmd_sdk_status",
+        "line": 40,
+        "original": "status_styled",
+        "suggested": "sts_styled",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/cli/cmd_android.py",
+        "function": "cmd_connect",
+        "line": 103,
+        "original": "last_ip",
+        "suggested": "lst_ip",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/cli/cmd_android.py",
+        "function": "cmd_mirror",
+        "line": 126,
+        "original": "target",
+        "suggested": "tgt",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/cli/cmd_android.py",
+        "function": "cmd_otg",
+        "line": 139,
+        "original": "target",
+        "suggested": "tgt",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/cli/cmd_android.py",
+        "function": "cmd_build",
+        "line": 168,
+        "original": "dest_path",
+        "suggested": "dest_pth",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/cli/cmd_android.py",
+        "function": "cmd_build",
+        "line": 167,
+        "original": "source_path",
+        "suggested": "src_pth",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/cli/cmd_android.py",
+        "function": "cmd_run",
+        "line": 215,
+        "original": "target",
+        "suggested": "tgt",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/cli/cmd_android.py",
+        "function": "cmd_run",
+        "line": 201,
+        "original": "apk_path",
+        "suggested": "apk_pth",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/cli/cmd_android.py",
+        "function": "cmd_run",
+        "line": 195,
+        "original": "source_path",
+        "suggested": "src_pth",
+        "type": "None"
+      }
+    ],
+    "total": 9
+  },
+  {
+    "file": "android_sys/core/adb_manager.py",
+    "candidates": [
+      {
+        "file": "android_sys/core/adb_manager.py",
+        "function": "pair_device",
+        "line": 46,
+        "original": "success",
+        "suggested": "suc",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/adb_manager.py",
+        "function": "connect_device",
+        "line": 69,
+        "original": "success",
+        "suggested": "suc",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/adb_manager.py",
+        "function": "connect_device",
+        "line": 55,
+        "original": "last_ip",
+        "suggested": "lst_ip",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/adb_manager.py",
+        "function": "get_connected_devices",
+        "line": 77,
+        "original": "line",
+        "suggested": "ln",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/adb_manager.py",
+        "function": "install_apk",
+        "line": 90,
+        "original": "success",
+        "suggested": "suc",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/adb_manager.py",
+        "function": "scan_and_auto_connect",
+        "line": 96,
+        "original": "target_ip",
+        "suggested": "tgt_ip",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/adb_manager.py",
+        "function": "set_appop",
+        "line": 138,
+        "original": "success",
+        "suggested": "suc",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/adb_manager.py",
+        "function": "get_appop",
+        "line": 153,
+        "original": "success",
+        "suggested": "suc",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/adb_manager.py",
+        "function": "dumpsys_audio",
+        "line": 166,
+        "original": "success",
+        "suggested": "suc",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/adb_manager.py",
+        "function": "list_packages_matching",
+        "line": 183,
+        "original": "line",
+        "suggested": "ln",
+        "type": "None"
+      }
+    ],
+    "total": 10
+  },
+  {
+    "file": "android_sys/core/apk_builder.py",
+    "candidates": [
+      {
+        "file": "android_sys/core/apk_builder.py",
+        "function": "preflight_check",
+        "line": 32,
+        "original": "name",
+        "suggested": "nm",
+        "type": "list"
+      },
+      {
+        "file": "android_sys/core/apk_builder.py",
+        "function": "_clean_res_dir",
+        "line": 41,
+        "original": "cache_dir",
+        "suggested": "cch_dir",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/apk_builder.py",
+        "function": "_clean_res_dir",
+        "line": 38,
+        "original": "py_file",
+        "suggested": "py_fl",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/apk_builder.py",
+        "function": "build_apk",
+        "line": 233,
+        "original": "size_kb",
+        "suggested": "sz_kb",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/apk_builder.py",
+        "function": "build_apk",
+        "line": 206,
+        "original": "file",
+        "suggested": "fl",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/apk_builder.py",
+        "function": "build_apk",
+        "line": 208,
+        "original": "rel_path",
+        "suggested": "rel_pth",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/apk_builder.py",
+        "function": "build_apk",
+        "line": 207,
+        "original": "f_path",
+        "suggested": "f_pth",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/apk_builder.py",
+        "function": "build_apk",
+        "line": 189,
+        "original": "class_files",
+        "suggested": "cls_files",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/apk_builder.py",
+        "function": "build_apk",
+        "line": 162,
+        "original": "p_link",
+        "suggested": "p_lnk",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/apk_builder.py",
+        "function": "build_apk",
+        "line": 154,
+        "original": "cmd_link",
+        "suggested": "cmd_lnk",
+        "type": "list"
+      },
+      {
+        "file": "android_sys/core/apk_builder.py",
+        "function": "build_apk",
+        "line": 153,
+        "original": "manifest_path",
+        "suggested": "mnf_pth",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/apk_builder.py",
+        "function": "build_apk",
+        "line": 146,
+        "original": "cmd_compile",
+        "suggested": "cmd_cmp",
+        "type": "list"
+      },
+      {
+        "file": "android_sys/core/apk_builder.py",
+        "function": "_sign_apk_official",
+        "line": 239,
+        "original": "keystore_path",
+        "suggested": "keystore_pth",
+        "type": "None"
+      }
+    ],
+    "total": 13
+  },
+  {
+    "file": "android_sys/core/audio_policy.py",
+    "candidates": [
+      {
+        "file": "android_sys/core/audio_policy.py",
+        "function": "load_audio_config",
+        "line": 39,
+        "original": "data",
+        "suggested": "dat",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/audio_policy.py",
+        "function": "save_audio_config",
+        "line": 62,
+        "original": "data",
+        "suggested": "dat",
+        "type": "dict"
+      },
+      {
+        "file": "android_sys/core/audio_policy.py",
+        "function": "build_appops_commands",
+        "line": 93,
+        "original": "target_value",
+        "suggested": "tgt_val",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/audio_policy.py",
+        "function": "apply_audio_policy",
+        "line": 125,
+        "original": "target_value",
+        "suggested": "tgt_val",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/audio_policy.py",
+        "function": "list_active_focus_holders",
+        "line": 208,
+        "original": "line",
+        "suggested": "ln",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/audio_policy.py",
+        "function": "list_active_focus_holders",
+        "line": 229,
+        "original": "current",
+        "suggested": "cur",
+        "type": "dict"
+      },
+      {
+        "file": "android_sys/core/audio_policy.py",
+        "function": "list_active_focus_holders",
+        "line": 225,
+        "original": "m_state",
+        "suggested": "m_ste",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/audio_policy.py",
+        "function": "list_active_focus_holders",
+        "line": 211,
+        "original": "in_focus_section",
+        "suggested": "in_focus_sec",
+        "type": "bool"
+      },
+      {
+        "file": "android_sys/core/audio_policy.py",
+        "function": "format_probe_report",
+        "line": 249,
+        "original": "state",
+        "suggested": "ste",
+        "type": "None"
+      }
+    ],
+    "total": 9
+  },
+  {
+    "file": "android_sys/core/audio_state.py",
+    "candidates": [
+      {
+        "file": "android_sys/core/audio_state.py",
+        "function": "_parse_appop_value",
+        "line": 48,
+        "original": "value",
+        "suggested": "val",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/audio_state.py",
+        "function": "rollback_to_snapshot",
+        "line": 154,
+        "original": "target",
+        "suggested": "tgt",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/audio_state.py",
+        "function": "log_operation",
+        "line": 179,
+        "original": "entry",
+        "suggested": "ent",
+        "type": "dict"
+      },
+      {
+        "file": "android_sys/core/audio_state.py",
+        "function": "read_history",
+        "line": 201,
+        "original": "line",
+        "suggested": "ln",
+        "type": "None"
+      }
+    ],
+    "total": 4
+  },
+  {
+    "file": "android_sys/core/qr_pairing.py",
+    "candidates": [
+      {
+        "file": "android_sys/core/qr_pairing.py",
+        "function": "generate_pairing_payload",
+        "line": 21,
+        "original": "payload",
+        "suggested": "pyl",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/qr_pairing.py",
+        "function": "generate_pairing_payload",
+        "line": 18,
+        "original": "service_name",
+        "suggested": "svc_nm",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/qr_pairing.py",
+        "function": "create_qr_html",
+        "line": 31,
+        "original": "html_content",
+        "suggested": "html_cnt",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/qr_pairing.py",
+        "function": "listen_and_pair_mdns",
+        "line": 131,
+        "original": "line",
+        "suggested": "ln",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/qr_pairing.py",
+        "function": "listen_and_pair_mdns",
+        "line": 135,
+        "original": "connect_target",
+        "suggested": "connect_tgt",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/qr_pairing.py",
+        "function": "listen_and_pair_mdns",
+        "line": 128,
+        "original": "connect_start",
+        "suggested": "connect_str",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/qr_pairing.py",
+        "function": "listen_and_pair_mdns",
+        "line": 120,
+        "original": "pair_res",
+        "suggested": "pr_res",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/qr_pairing.py",
+        "function": "listen_and_pair_mdns",
+        "line": 109,
+        "original": "discovered_pairing_target",
+        "suggested": "discovered_pairing_tgt",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/qr_pairing.py",
+        "function": "listen_and_pair_mdns",
+        "line": 97,
+        "original": "start_time",
+        "suggested": "str_time",
+        "type": "None"
+      }
+    ],
+    "total": 9
+  },
+  {
+    "file": "android_sys/core/sdk_installer.py",
+    "candidates": [
+      {
+        "file": "android_sys/core/sdk_installer.py",
+        "function": "find_java_tool",
+        "line": 52,
+        "original": "root",
+        "suggested": "rt",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/sdk_installer.py",
+        "function": "find_java_tool",
+        "line": 45,
+        "original": "common_roots",
+        "suggested": "cmn_roots",
+        "type": "list"
+      },
+      {
+        "file": "android_sys/core/sdk_installer.py",
+        "function": "audit_sdk_tools",
+        "line": 87,
+        "original": "size_bytes",
+        "suggested": "sz_bytes",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/sdk_installer.py",
+        "function": "install_minimal_sdk",
+        "line": 141,
+        "original": "base_name",
+        "suggested": "base_nm",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/sdk_installer.py",
+        "function": "install_minimal_sdk",
+        "line": 126,
+        "original": "temp_build_tools_zip",
+        "suggested": "temp_bld_tools_zip",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/sdk_installer.py",
+        "function": "_download_with_progress",
+        "line": 179,
+        "original": "chunk",
+        "suggested": "chk",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/sdk_installer.py",
+        "function": "_download_with_progress",
+        "line": 176,
+        "original": "chunk_size",
+        "suggested": "chk_sz",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/sdk_installer.py",
+        "function": "_download_with_progress",
+        "line": 174,
+        "original": "total_bytes",
+        "suggested": "tot_bytes",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/sdk_installer.py",
+        "function": "_download_with_progress",
+        "line": 173,
+        "original": "total_size",
+        "suggested": "tot_sz",
+        "type": "None"
+      },
+      {
+        "file": "android_sys/core/sdk_installer.py",
+        "function": "ensure_shizuku_libs",
+        "line": 221,
+        "original": "dest_path",
+        "suggested": "dest_pth",
+        "type": "None"
+      }
+    ],
+    "total": 10
+  }
+]

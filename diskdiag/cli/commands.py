@@ -264,3 +264,16 @@ def prune(db):
     """Remove do banco TODOS os arquivos que não existem mais no disco."""
     from diskdiag.core.indexer import prune_database
     prune_database(db, root_filter=None)
+
+@cli.command()
+@click.option("--venvs", is_flag=True, help="Apenas scanner de venvs")
+@click.option("--concentrations", is_flag=True, help="Apenas scanner de concentrações")
+@click.option("--libs", is_flag=True, help="Apenas scanner de libs globais")
+@click.option("--max-depth", default=6, help="Profundidade máxima de varredura")
+@click.option("--recommend", is_flag=True, help="Mostra recomendações de economia")
+def auto(venvs, concentrations, libs, max_depth, recommend):
+    """🔍 Análise automática de disco: venvs, concentrações e libs globais."""
+    from diskdiag.cli.cmd_auto import cmd_auto
+    ctx = click.get_current_context()
+    ctx.invoke(cmd_auto, venvs=venvs, concentrations=concentrations, 
+               libs=libs, max_depth=max_depth, recommend=recommend)

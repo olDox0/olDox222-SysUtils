@@ -20,18 +20,21 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 TEMPLATES_DIR = PROJECT_ROOT / "android_sys" / "templates" / "benzaiten_shell"
 BUILD_DIR = PROJECT_ROOT / "data" / "android_build"
 
-def preflight_check(source_assets_dir: Path | None = None) -> Tuple[bool, str]:
+def preflight_check(source_assets_dir: Path | None = None,
+                    require_shizuku: bool = False) -> Tuple[bool, str]:
     sdk_installer.inject_java_env()
+    ok_jdk, msg_jdk = sdk_installer.ensure_minimal_jdk()
+    if not ok_jdk:
+        return False, f"JDK mínimo ausente: {msg_jdk}"
     
-    # NOVO: Baixa os JARs do Shizuku antes de tentar compilar
-    ok_shz, msg_shz = sdk_installer.ensure_shizuku_libs()
+    ok_shz, msg_shz = sdk_installer.ensure_shizuku_libs(required=require_shizuku)
     if not ok_shz:
         return False, msg_shz
-        
+    
     tools = sdk_installer.get_required_tools()
-    for name in ["aapt2", "zipalign", "android_jar"]:
-        if not tools[name].exists(): 
-            return False, f"Ferramenta '{name}' ausente. Execute 'sysutils android sdk setup --apply'."
+    for nm in ["aapt2", "zipalign", "android_jar"]:
+        if not tools[nm].exists():
+            return False, f"Ferramenta '{nm}' ausente. Execute 'sysutils android sdk setup --apply'."
     return True, "Preflight aprovado."
 
 def _clean_res_dir(res_dir: Path):

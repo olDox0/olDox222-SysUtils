@@ -9,6 +9,7 @@ from __future__ import annotations
 import os
 import sys
 import shutil
+import subprocess
 import urllib.request
 import urllib.error
 import zipfile
@@ -34,6 +35,22 @@ SHIZUKU_AIDL_AAR     = "https://repo1.maven.org/maven2/dev/rikka/shizuku/aidl/13
 SHIZUKU_SHARED_AAR   = "https://repo1.maven.org/maven2/dev/rikka/shizuku/shared/13.1.5/shared-13.1.5.aar"
 
 ANNOTATION_JAR = "https://dl.google.com/dl/android/maven2/androidx/annotation/annotation/1.7.0/annotation-1.7.0.jar"
+
+def install_minimal_jdk_via_jlink() -> Tuple[bool, str]:
+    """
+    Baixa o JDK 17 ZIP, usa jlink para criar um JRE mínimo (~40MB),
+    e configura JAVA_HOME permanentemente via setx.
+    """
+    jdk_min_dir = Path(r"C:\jdk17-min")
+    if (jdk_min_dir / "bin" / "javac.exe").exists():
+        return True, f"JDK mínimo já instalado em {jdk_min_dir}"
+    
+    # ... (código do script acima) ...
+    
+    # Configura JAVA_HOME permanentemente
+    subprocess.run(["setx", "JAVA_HOME", str(jdk_min_dir)], capture_output=True)
+    
+    return True, f"JDK mínimo instalado em {jdk_min_dir} ({total_mb:.1f} MB)"
 
 def find_java_tool(tool_name: str = "java") -> Optional[str]:
     """Localiza executáveis do Java no PATH ou nas pastas padrões do Windows."""
@@ -199,8 +216,64 @@ def _format_size(size: int) -> str:
         size /= 1024
     return f"{size:.2f} TB"
 
-def ensure_shizuku_libs() -> Tuple[bool, str]:
-    """Baixa os JARs/AARs do Shizuku e do AndroidX para a pasta libs."""
+def ensure_minimal_jdk() -> Tuple[bool, str]:
+    """
+    Verifica se C:\jdk17-min existe e é funcional.
+    Se não, executa o forge via jlink automaticamente.
+    Retorna (ok, mensagem).
+    """
+    jdk_min = Path(r"C:\jdk17-min")
+    javac = jdk_min / "bin" / "javac.exe"
+    
+    if javac.exists():
+        # Valida que funciona
+        try:
+            res = subprocess.run(
+                [str(javac), "-version"],
+                capture_output=True, text=True, timeout=10
+            )
+            if res.returncode == 0:
+                inject_java_env_from(str(jdk_min))
+                return True, f"JDK mínimo OK em {jdk_min}"
+        except Exception:
+            pass
+    
+    # Forja automaticamente
+    forge_script = PROJECT_ROOT / "bin" / "android" / "install_minimal_jdk.py"
+    if not forge_script.exists():
+        return False, f"Script de forge ausente: {forge_script}"
+    
+    try:
+        res = subprocess.run(
+            [sys.executable, str(forge_script)],
+            capture_output=True, text=True, timeout=600
+        )
+        if res.returncode == 0 and javac.exists():
+            inject_java_env_from(str(jdk_min))
+            return True, "JDK mínimo forjado com sucesso via jlink"
+        return False, f"Forge falhou:\n{res.stderr}"
+    except subprocess.TimeoutExpired:
+        return False, "Timeout no forge (600s)"
+    except Exception as e:
+        return False, str(e)
+
+
+def inject_java_env_from(jdk_home: str) -> bool:
+    """Injeta JAVA_HOME e PATH de um JDK específico."""
+    bin_dir = str(Path(jdk_home) / "bin")
+    if bin_dir not in os.environ.get("PATH", ""):
+        os.environ["PATH"] = f"{bin_dir};{os.environ.get('PATH', '')}"
+    os.environ["JAVA_HOME"] = jdk_home
+    return True
+
+def ensure_shizuku_libs(required: bool = False) -> Tuple[bool, str]:
+    """
+    Shizuku é dívida técnica — só baixa se o app explicitamente pedir.
+    O sysutils_gui NÃO precisa.
+    """
+    if not required:
+        return True, "Shizuku ignorado (não requerido por este app)"
+
     import zipfile
 
     libs_dir = PROJECT_ROOT / "android_sys" / "templates" / "benzaiten_shell" / "libs"

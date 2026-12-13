@@ -1,0 +1,2147 @@
+{
+  "version": "2.0",
+  "generated_at": "2026-12-07T16:22:53.844769+00:00",
+  "project_root": "C:/Users/olDox222/Documents/A20251122/DOSSIER/Altonomo/Projetos_E_Programas/Projeto SysUtils",
+  "metadata": {
+    "semantic_mode": true,
+    "files_analyzed": 45
+  },
+  "mappings": {
+    "_full_cmd": "ful_cmd",
+    "_query": "qry",
+    "_query_events": "qry_events",
+    "_query_hist": "qry_hist",
+    "_session": "ses",
+    "abs_path": "abs_pth",
+    "act_label": "act_lbl",
+    "action_upper": "action_upr",
+    "actual_hash": "act_hash",
+    "backup_path": "backup_pth",
+    "bar_size": "bar_sz",
+    "base_path": "base_pth",
+    "batch": "bch",
+    "batch_buffer": "bch_buf",
+    "bin_path": "bin_pth",
+    "bitmap_stream": "bitmap_stm",
+    "bound": "bnd",
+    "builder": "bld",
+    "cache_key": "cch_key",
+    "caller": "clr",
+    "caller_name": "clr_nm",
+    "caller_path": "clr_pth",
+    "candidate_name": "candidate_nm",
+    "child": "chd",
+    "clean_ext": "cln_ext",
+    "clean_line": "cln_ln",
+    "clean_log": "cln_log",
+    "clean_text": "cln_txt",
+    "cmd_name": "cmd_nm",
+    "color": "clr",
+    "color_f": "clr_f",
+    "compressed_payload": "compressed_pyl",
+    "content": "cnt",
+    "content_hash": "cnt_hash",
+    "context": "ctx1",
+    "context_vars": "ctx_vars",
+    "count": "cnt",
+    "cpu_limit": "cpu_lmt",
+    "current": "cur",
+    "current_dir": "cur_dir",
+    "current_git_hash": "cur_git_hash",
+    "current_hash": "cur_hash",
+    "current_hashes": "cur_hashes",
+    "current_line": "cur_ln",
+    "current_venv": "cur_venv",
+    "current_version": "cur_ver",
+    "data": "dat",
+    "data_payload": "pyl",
+    "deleted_count": "deleted_cnt",
+    "doxoade_cmd_name": "doxoade_cmd_nm",
+    "entry": "ent",
+    "err_type": "err_typ",
+    "error_data": "err",
+    "error_msg": "err_msg",
+    "error_raw": "err_raw",
+    "error_text": "err_txt",
+    "error_type": "err_typ",
+    "expected_cursor_y": "exp_cursor_y",
+    "expected_hash": "exp_hash",
+    "f_name": "f_nm",
+    "f_path": "f_pth",
+    "file_label": "fl_lbl",
+    "file_path": "fl_pth",
+    "finder": "fnd",
+    "folder_sizes": "fdr_sizes",
+    "formatter": "fmt",
+    "frame": "frm",
+    "frame_buffer": "frm_buf",
+    "frame_data": "frm",
+    "full_module_name": "ful_mod_nm",
+    "gd_path": "gd_pth",
+    "global_sp": "glb_sp",
+    "handler": "hnd",
+    "has_scope_access": "has_scp_access",
+    "hbc6_file": "hbc6_fl",
+    "hbc6_name": "hbc6_nm",
+    "header": "hdr",
+    "ids_to_delete": "ids_to_del",
+    "idx_path": "idx_pth",
+    "info": "inf",
+    "is_cache": "is_cch",
+    "is_nt_error": "is_nt_err",
+    "is_target": "is_tgt",
+    "item": "itm",
+    "label": "lbl",
+    "legacy_path": "legacy_pth",
+    "length": "len",
+    "lib_bin_enabled": "lib_bin_enb",
+    "line": "ln",
+    "line_n": "ln_n",
+    "line_no": "ln_no",
+    "line_num": "ln_num",
+    "loader": "ldr",
+    "local": "lcl",
+    "local_oc": "lcl_oc",
+    "logger": "log",
+    "main_file": "main_fl",
+    "main_path": "main_pth",
+    "match_count": "match_cnt",
+    "message": "msg",
+    "module": "mod",
+    "module_part": "mod_prt",
+    "module_path": "mod_pth",
+    "name": "nm",
+    "name_up": "nm_up",
+    "native_name": "native_nm",
+    "next_line": "nxt_ln",
+    "next_term_id": "nxt_term_id",
+    "node": "nd",
+    "old_path": "old_pth",
+    "opt_path": "opt_pth",
+    "opt_root": "opt_rt",
+    "opt_stem": "opt_stm",
+    "optimizer": "opt",
+    "orig_name": "orig_nm",
+    "origin": "org",
+    "origin_name": "org_nm",
+    "origin_path": "org_pth",
+    "output": "out",
+    "padding": "pad",
+    "parent": "par",
+    "part": "prt",
+    "path": "pth",
+    "path_hash": "pth_hash",
+    "path_low": "pth_low",
+    "path_map": "pth",
+    "path_up": "pth_up",
+    "payload_clean": "pyl_cln",
+    "payload_data": "pyl",
+    "pe_offset": "pe_ofs",
+    "pip_cache": "pip_cch",
+    "project_name": "prj_nm",
+    "project_path_abs": "prj_pth_abs",
+    "project_root": "prj_rt",
+    "py_path": "py_pth",
+    "query": "qry",
+    "query_low": "qry_low",
+    "query_tokens": "qry_tokens",
+    "raw_payload": "raw_pyl",
+    "real_path": "real_pth",
+    "report": "rpt",
+    "res_buffer": "res_buf",
+    "result": "res",
+    "root": "rt",
+    "root_str": "rt_str",
+    "safe_full": "sfe_ful",
+    "safe_line": "sfe_ln",
+    "should_clear_old": "should_clr_old",
+    "size": "sz",
+    "size_after": "sz_after",
+    "size_before": "sz_before",
+    "source": "src",
+    "source_brick": "src_brick",
+    "source_path": "src_pth",
+    "sql_upper": "sql_upr",
+    "src_name": "src_nm",
+    "src_path": "src_pth",
+    "stack": "stk",
+    "start": "str",
+    "start_t": "str_t",
+    "start_time": "str_time",
+    "state": "ste",
+    "stem": "stm",
+    "stem_base": "stm_base",
+    "step": "stp",
+    "string_refs": "str_refs",
+    "subsystem_upper": "subsystem_upr",
+    "summary": "smy",
+    "sys_label": "sys_lbl",
+    "t_start": "t_str",
+    "target_abs": "tgt_abs",
+    "term_width": "term_wid",
+    "terms_path": "terms_pth",
+    "tmp_file": "tmp_fl",
+    "to_remove": "to_rmv",
+    "token_ids": "tok_ids",
+    "total": "tot",
+    "total_mutations": "tot_mutations",
+    "total_size": "tot_sz",
+    "total_trash_size": "tot_trash_sz",
+    "trace_text": "trace_txt",
+    "tree": "tr",
+    "unique_str": "unq_str",
+    "updated_count": "updated_cnt",
+    "user_code": "usr_code",
+    "valid_paths": "vld_paths",
+    "var_name": "var_nm",
+    "version_dir": "ver_dir"
+  },
+  "usage_index": {
+    "source_brick": [
+      {
+        "file": "cli/main.py",
+        "function": "sync_vital_bricks",
+        "line": 53
+      }
+    ],
+    "cmd_name": [
+      {
+        "file": "cli/main.py",
+        "function": "_load_ported_commands",
+        "line": 114
+      }
+    ],
+    "data": [
+      {
+        "file": "cli/main.py",
+        "function": "_load_ported_commands",
+        "line": 108
+      }
+    ],
+    "line_num": [
+      {
+        "file": "cli/main.py",
+        "function": "_validate_syntax",
+        "line": 168
+      },
+      {
+        "file": "utils/rescue.py",
+        "function": "_render_tactical_dossier",
+        "line": 499
+      }
+    ],
+    "error_msg": [
+      {
+        "file": "cli/main.py",
+        "function": "_validate_syntax",
+        "line": 161
+      }
+    ],
+    "file_path": [
+      {
+        "file": "cli/main.py",
+        "function": "_validate_syntax",
+        "line": 151
+      },
+      {
+        "file": "utils/rescue.py",
+        "function": "_render_tactical_dossier",
+        "line": 498
+      }
+    ],
+    "doxoade_cmd_name": [
+      {
+        "file": "cli/main.py",
+        "function": "get_command",
+        "line": 217
+      }
+    ],
+    "module_path": [
+      {
+        "file": "cli/main.py",
+        "function": "get_command",
+        "line": 193
+      }
+    ],
+    "backup_path": [
+      {
+        "file": "cli/main.py",
+        "function": "_patch_main_for_ported_commands",
+        "line": 362
+      }
+    ],
+    "content": [
+      {
+        "file": "cli/main.py",
+        "function": "_patch_main_for_ported_commands",
+        "line": 346
+      },
+      {
+        "file": "utils/doxcolors.py",
+        "function": "load_animation",
+        "line": 256
+      },
+      {
+        "file": "utils/meta_finder.py",
+        "function": "_get_path_hash",
+        "line": 122
+      },
+      {
+        "file": "utils/runtime.py",
+        "function": "_find_pyd_for_source",
+        "line": 105
+      }
+    ],
+    "main_path": [
+      {
+        "file": "cli/main.py",
+        "function": "_patch_main_for_ported_commands",
+        "line": 319
+      }
+    ],
+    "line_n": [
+      {
+        "file": "cli/main.py",
+        "function": "main",
+        "line": 404
+      },
+      {
+        "file": "diskdiag/core/pip_cleaner.py",
+        "function": "scan_pip_junk",
+        "line": 89
+      },
+      {
+        "file": "diskdiag/core/pkg_auditor.py",
+        "function": "audit_global_packages",
+        "line": 28
+      },
+      {
+        "file": "diskdiag/core/system_bloat.py",
+        "function": "audit_appdata_bloat",
+        "line": 32
+      },
+      {
+        "file": "utils/core_database.py",
+        "function": "_m_v19_payloads",
+        "line": 125
+      },
+      {
+        "file": "utils/core_database.py",
+        "function": "get_db_stats",
+        "line": 360
+      },
+      {
+        "file": "utils/error_info.py",
+        "function": "print_forensic_exception",
+        "line": 85
+      },
+      {
+        "file": "utils/rescue.py",
+        "function": "_find_production_source",
+        "line": 293
+      },
+      {
+        "file": "utils/rescue.py",
+        "function": "get_code_context",
+        "line": 317
+      },
+      {
+        "file": "utils/rescue.py",
+        "function": "_find_remedy_in_lexicon",
+        "line": 339
+      },
+      {
+        "file": "utils/rescue.py",
+        "function": "activate_protocol",
+        "line": 705
+      }
+    ],
+    "f_name": [
+      {
+        "file": "cli/main.py",
+        "function": "main",
+        "line": 403
+      },
+      {
+        "file": "diskdiag/core/pip_cleaner.py",
+        "function": "scan_pip_junk",
+        "line": 88
+      },
+      {
+        "file": "diskdiag/core/pkg_auditor.py",
+        "function": "audit_global_packages",
+        "line": 27
+      },
+      {
+        "file": "diskdiag/core/system_bloat.py",
+        "function": "audit_appdata_bloat",
+        "line": 31
+      },
+      {
+        "file": "utils/core_database.py",
+        "function": "_m_v19_payloads",
+        "line": 124
+      },
+      {
+        "file": "utils/core_database.py",
+        "function": "get_db_stats",
+        "line": 359
+      },
+      {
+        "file": "utils/rescue.py",
+        "function": "_find_production_source",
+        "line": 292
+      },
+      {
+        "file": "utils/rescue.py",
+        "function": "get_code_context",
+        "line": 316
+      },
+      {
+        "file": "utils/rescue.py",
+        "function": "_find_remedy_in_lexicon",
+        "line": 338
+      },
+      {
+        "file": "utils/rescue.py",
+        "function": "activate_protocol",
+        "line": 726
+      }
+    ],
+    "current_dir": [
+      {
+        "file": "cli/main.py",
+        "function": "main",
+        "line": 390
+      }
+    ],
+    "line": [
+      {
+        "file": "cli/rescue.py",
+        "function": "analyze_crash",
+        "line": 12
+      },
+      {
+        "file": "diskdiag/core/pip_purger.py",
+        "function": "purge_global_packages",
+        "line": 21
+      },
+      {
+        "file": "utils/doxcolors.py",
+        "function": "play_animation",
+        "line": 220
+      },
+      {
+        "file": "utils/rescue.py",
+        "function": "_interactive_inspection",
+        "line": 373
+      }
+    ],
+    "info": [
+      {
+        "file": "cli/rescue.py",
+        "function": "analyze_crash",
+        "line": 11
+      },
+      {
+        "file": "cli/rescue.py",
+        "function": "activate_protocol",
+        "line": 26
+      },
+      {
+        "file": "utils/rescue.py",
+        "function": "activate_protocol",
+        "line": 741
+      }
+    ],
+    "parent": [
+      {
+        "file": "diskdiag/analysis/disk_analysis.py",
+        "function": "show_top_folders",
+        "line": 24
+      },
+      {
+        "file": "utils/opt_cache.py",
+        "function": "find_project_root_for",
+        "line": 89
+      }
+    ],
+    "folder_sizes": [
+      {
+        "file": "diskdiag/analysis/disk_analysis.py",
+        "function": "show_top_folders",
+        "line": 17
+      }
+    ],
+    "path_up": [
+      {
+        "file": "diskdiag/analysis/disk_analysis.py",
+        "function": "show_cleanup_candidates",
+        "line": 55
+      },
+      {
+        "file": "diskdiag/analysis/heuristics.py",
+        "function": "should_exclude_from_backup",
+        "line": 41
+      },
+      {
+        "file": "diskdiag/analysis/heuristics.py",
+        "function": "is_safe_to_delete",
+        "line": 58
+      },
+      {
+        "file": "diskdiag/analysis/heuristics.py",
+        "function": "should_exclude_file",
+        "line": 91
+      },
+      {
+        "file": "diskdiag/core/cleaner.py",
+        "function": "is_safe",
+        "line": 26
+      },
+      {
+        "file": "utils/path_utils.py",
+        "function": "should_exclude_path",
+        "line": 37
+      }
+    ],
+    "path": [
+      {
+        "file": "diskdiag/analysis/disk_analysis.py",
+        "function": "show_cleanup_candidates",
+        "line": 54
+      },
+      {
+        "file": "utils/rescue.py",
+        "function": "get_code_context",
+        "line": 299
+      }
+    ],
+    "query": [
+      {
+        "file": "diskdiag/analysis/disk_analysis.py",
+        "function": "show_cleanup_candidates",
+        "line": 38
+      },
+      {
+        "file": "diskdiag/core/cleaner.py",
+        "function": "run_safe_cleanup",
+        "line": 46
+      },
+      {
+        "file": "diskdiag/core/cleaner.py",
+        "function": "run_cleanup",
+        "line": 117
+      },
+      {
+        "file": "diskdiag/core/storage.py",
+        "function": "find_duplicates",
+        "line": 130
+      },
+      {
+        "file": "utils/rescue.py",
+        "function": "_find_remedy_in_lexicon",
+        "line": 330
+      }
+    ],
+    "header": [
+      {
+        "file": "diskdiag/analysis/disk_analysis.py",
+        "function": "show_extension_analysis",
+        "line": 74
+      }
+    ],
+    "name_up": [
+      {
+        "file": "diskdiag/analysis/heuristics.py",
+        "function": "should_ignore_dir",
+        "line": 81
+      },
+      {
+        "file": "utils/path_utils.py",
+        "function": "is_ignored_folder",
+        "line": 21
+      }
+    ],
+    "size_after": [
+      {
+        "file": "diskdiag/cli/commands.py",
+        "function": "vacuum",
+        "line": 181
+      },
+      {
+        "file": "diskdiag/cli/commands.py",
+        "function": "optimize_db",
+        "line": 226
+      }
+    ],
+    "size_before": [
+      {
+        "file": "diskdiag/cli/commands.py",
+        "function": "vacuum",
+        "line": 172
+      },
+      {
+        "file": "diskdiag/cli/commands.py",
+        "function": "optimize_db",
+        "line": 198
+      }
+    ],
+    "count": [
+      {
+        "file": "diskdiag/cli/commands.py",
+        "function": "optimize_db",
+        "line": 216
+      },
+      {
+        "file": "diskdiag/core/cleaner.py",
+        "function": "run_cleanup",
+        "line": 143
+      },
+      {
+        "file": "utils/doxcolors.py",
+        "function": "_animate",
+        "line": 362
+      }
+    ],
+    "size": [
+      {
+        "file": "diskdiag/cli/commands.py",
+        "function": "dups",
+        "line": 256
+      },
+      {
+        "file": "diskdiag/core/pip_cleaner.py",
+        "function": "scan_pip_junk",
+        "line": 81
+      },
+      {
+        "file": "diskdiag/core/pkg_auditor.py",
+        "function": "audit_global_packages",
+        "line": 21
+      },
+      {
+        "file": "diskdiag/core/system_bloat.py",
+        "function": "audit_appdata_bloat",
+        "line": 24
+      }
+    ],
+    "deleted_count": [
+      {
+        "file": "diskdiag/core/cleaner.py",
+        "function": "run_safe_cleanup",
+        "line": 84
+      }
+    ],
+    "start_t": [
+      {
+        "file": "diskdiag/core/cleaner.py",
+        "function": "run_safe_cleanup",
+        "line": 81
+      }
+    ],
+    "total_size": [
+      {
+        "file": "diskdiag/core/cleaner.py",
+        "function": "run_safe_cleanup",
+        "line": 60
+      },
+      {
+        "file": "diskdiag/core/pip_cleaner.py",
+        "function": "scan_pip_junk",
+        "line": 84
+      }
+    ],
+    "valid_paths": [
+      {
+        "file": "diskdiag/core/cleaner.py",
+        "function": "run_safe_cleanup",
+        "line": 54
+      }
+    ],
+    "total_trash_size": [
+      {
+        "file": "diskdiag/core/cleaner.py",
+        "function": "run_cleanup",
+        "line": 142
+      }
+    ],
+    "updated_count": [
+      {
+        "file": "diskdiag/core/db_optimizer.py",
+        "function": "compress_database_paths",
+        "line": 37
+      }
+    ],
+    "entry": [
+      {
+        "file": "diskdiag/core/indexer.py",
+        "function": "run_indexer",
+        "line": 21
+      },
+      {
+        "file": "diskdiag/core/pip_cleaner.py",
+        "function": "scan_pip_junk",
+        "line": 65
+      },
+      {
+        "file": "diskdiag/core/pkg_auditor.py",
+        "function": "audit_global_packages",
+        "line": 18
+      },
+      {
+        "file": "diskdiag/core/system_bloat.py",
+        "function": "audit_appdata_bloat",
+        "line": 14
+      }
+    ],
+    "batch": [
+      {
+        "file": "diskdiag/core/indexer.py",
+        "function": "run_indexer",
+        "line": 32
+      },
+      {
+        "file": "diskdiag/core/indexer.py",
+        "function": "prune_database",
+        "line": 75
+      },
+      {
+        "file": "utils/db_utils.py",
+        "function": "_hades_worker",
+        "line": 164
+      }
+    ],
+    "total": [
+      {
+        "file": "diskdiag/core/indexer.py",
+        "function": "run_indexer",
+        "line": 28
+      },
+      {
+        "file": "diskdiag/core/storage.py",
+        "function": "search_files_turbo",
+        "line": 65
+      }
+    ],
+    "stack": [
+      {
+        "file": "diskdiag/core/indexer.py",
+        "function": "run_indexer",
+        "line": 13
+      },
+      {
+        "file": "utils/core_database.py",
+        "function": "get_db_connection",
+        "line": 58
+      }
+    ],
+    "real_path": [
+      {
+        "file": "diskdiag/core/indexer.py",
+        "function": "prune_database",
+        "line": 55
+      }
+    ],
+    "ids_to_delete": [
+      {
+        "file": "diskdiag/core/indexer.py",
+        "function": "prune_database",
+        "line": 49
+      }
+    ],
+    "global_sp": [
+      {
+        "file": "diskdiag/core/pip_cleaner.py",
+        "function": "get_pip_targets",
+        "line": 38
+      },
+      {
+        "file": "diskdiag/core/pkg_auditor.py",
+        "function": "audit_global_packages",
+        "line": 10
+      }
+    ],
+    "pip_cache": [
+      {
+        "file": "diskdiag/core/pip_cleaner.py",
+        "function": "get_pip_targets",
+        "line": 27
+      }
+    ],
+    "local": [
+      {
+        "file": "diskdiag/core/pip_cleaner.py",
+        "function": "get_pip_targets",
+        "line": 24
+      },
+      {
+        "file": "diskdiag/core/system_bloat.py",
+        "function": "audit_appdata_bloat",
+        "line": 7
+      }
+    ],
+    "version_dir": [
+      {
+        "file": "diskdiag/core/pip_cleaner.py",
+        "function": "get_pip_targets",
+        "line": 19
+      }
+    ],
+    "base_path": [
+      {
+        "file": "diskdiag/core/pip_cleaner.py",
+        "function": "scan_pip_junk",
+        "line": 52
+      }
+    ],
+    "name": [
+      {
+        "file": "diskdiag/core/pip_cleaner.py",
+        "function": "scan_pip_junk",
+        "line": 66
+      },
+      {
+        "file": "diskdiag/core/pip_purger.py",
+        "function": "purge_global_packages",
+        "line": 22
+      },
+      {
+        "file": "utils/lib_optimizer.py",
+        "function": "_has_scope_accessor",
+        "line": 234
+      },
+      {
+        "file": "utils/lib_optimizer.py",
+        "function": "_minify",
+        "line": 445
+      },
+      {
+        "file": "utils/lib_optimizer.py",
+        "function": "visit_Import",
+        "line": 598
+      },
+      {
+        "file": "utils/lib_optimizer.py",
+        "function": "visit_ImportFrom",
+        "line": 605
+      },
+      {
+        "file": "utils/meta_finder.py",
+        "function": "_find_project_binary",
+        "line": 152
+      },
+      {
+        "file": "utils/opt_cache.py",
+        "function": "generate_opt_py",
+        "line": 115
+      }
+    ],
+    "is_cache": [
+      {
+        "file": "diskdiag/core/pip_cleaner.py",
+        "function": "scan_pip_junk",
+        "line": 62
+      }
+    ],
+    "current_venv": [
+      {
+        "file": "diskdiag/core/pip_cleaner.py",
+        "function": "scan_pip_junk",
+        "line": 50
+      }
+    ],
+    "to_remove": [
+      {
+        "file": "diskdiag/core/pip_purger.py",
+        "function": "purge_global_packages",
+        "line": 20
+      }
+    ],
+    "output": [
+      {
+        "file": "diskdiag/core/pip_purger.py",
+        "function": "purge_global_packages",
+        "line": 18
+      }
+    ],
+    "match_count": [
+      {
+        "file": "diskdiag/core/storage.py",
+        "function": "search_files_turbo",
+        "line": 72
+      }
+    ],
+    "res_buffer": [
+      {
+        "file": "diskdiag/core/storage.py",
+        "function": "search_files_turbo",
+        "line": 68
+      }
+    ],
+    "bitmap_stream": [
+      {
+        "file": "diskdiag/core/storage.py",
+        "function": "search_files_turbo",
+        "line": 64
+      }
+    ],
+    "path_low": [
+      {
+        "file": "diskdiag/core/vulcan_bitmap.py",
+        "function": "generate_bitmap",
+        "line": 12
+      }
+    ],
+    "query_low": [
+      {
+        "file": "diskdiag/core/vulcan_bitmap.py",
+        "function": "get_query_mask",
+        "line": 20
+      }
+    ],
+    "next_term_id": [
+      {
+        "file": "diskdiag/core/vulcan_index.py",
+        "function": "compress_db_to_vulcan",
+        "line": 38
+      }
+    ],
+    "token_ids": [
+      {
+        "file": "diskdiag/core/vulcan_index.py",
+        "function": "compress_db_to_vulcan",
+        "line": 33
+      },
+      {
+        "file": "diskdiag/core/vulcan_search.py",
+        "function": "run_vulcan_find",
+        "line": 34
+      }
+    ],
+    "builder": [
+      {
+        "file": "diskdiag/core/vulcan_index.py",
+        "function": "compress_db_to_vulcan",
+        "line": 22
+      }
+    ],
+    "path_map": [
+      {
+        "file": "diskdiag/core/vulcan_search.py",
+        "function": "run_vulcan_find",
+        "line": 57
+      }
+    ],
+    "query_tokens": [
+      {
+        "file": "diskdiag/core/vulcan_search.py",
+        "function": "run_vulcan_find",
+        "line": 33
+      }
+    ],
+    "terms_path": [
+      {
+        "file": "diskdiag/core/vulcan_search.py",
+        "function": "run_vulcan_find",
+        "line": 22
+      }
+    ],
+    "idx_path": [
+      {
+        "file": "diskdiag/core/vulcan_search.py",
+        "function": "run_vulcan_find",
+        "line": 21
+      }
+    ],
+    "payload_clean": [
+      {
+        "file": "utils/aegis_core.py",
+        "function": "_validate_dynamic_payload",
+        "line": 49
+      },
+      {
+        "file": "utils/core_database.py",
+        "function": "_validate_dynamic_payload",
+        "line": 409
+      }
+    ],
+    "caller_name": [
+      {
+        "file": "utils/core_database.py",
+        "function": "get_db_connection",
+        "line": 62
+      }
+    ],
+    "caller_path": [
+      {
+        "file": "utils/core_database.py",
+        "function": "get_db_connection",
+        "line": 59
+      }
+    ],
+    "_query": [
+      {
+        "file": "utils/core_database.py",
+        "function": "_log_execution",
+        "line": 270
+      },
+      {
+        "file": "utils/db_utils.py",
+        "function": "chief_heartbeat",
+        "line": 219
+      }
+    ],
+    "_session": [
+      {
+        "file": "utils/core_database.py",
+        "function": "_log_execution",
+        "line": 268
+      },
+      {
+        "file": "utils/db_utils.py",
+        "function": "_log_execution",
+        "line": 89
+      }
+    ],
+    "payload_data": [
+      {
+        "file": "utils/core_database.py",
+        "function": "_log_execution",
+        "line": 250
+      },
+      {
+        "file": "utils/telemetry.py",
+        "function": "__exit__",
+        "line": 167
+      }
+    ],
+    "current_version": [
+      {
+        "file": "utils/core_database.py",
+        "function": "init_db",
+        "line": 320
+      }
+    ],
+    "batch_buffer": [
+      {
+        "file": "utils/db_utils.py",
+        "function": "_db_worker",
+        "line": 54
+      }
+    ],
+    "item": [
+      {
+        "file": "utils/db_utils.py",
+        "function": "_db_worker",
+        "line": 40
+      },
+      {
+        "file": "utils/db_utils.py",
+        "function": "_hades_worker",
+        "line": 167
+      },
+      {
+        "file": "utils/rescue.py",
+        "function": "_render_tactical_dossier",
+        "line": 492
+      }
+    ],
+    "_query_hist": [
+      {
+        "file": "utils/db_utils.py",
+        "function": "_log_execution",
+        "line": 101
+      }
+    ],
+    "_query_events": [
+      {
+        "file": "utils/db_utils.py",
+        "function": "_log_execution",
+        "line": 94
+      }
+    ],
+    "_full_cmd": [
+      {
+        "file": "utils/db_utils.py",
+        "function": "_log_execution",
+        "line": 90
+      }
+    ],
+    "current_hashes": [
+      {
+        "file": "utils/db_utils.py",
+        "function": "_update_open_incidents",
+        "line": 126
+      }
+    ],
+    "current_git_hash": [
+      {
+        "file": "utils/db_utils.py",
+        "function": "_update_open_incidents",
+        "line": 124
+      }
+    ],
+    "project_path_abs": [
+      {
+        "file": "utils/db_utils.py",
+        "function": "_update_open_incidents",
+        "line": 121
+      }
+    ],
+    "data_payload": [
+      {
+        "file": "utils/db_utils.py",
+        "function": "chief_heartbeat",
+        "line": 200
+      }
+    ],
+    "result": [
+      {
+        "file": "utils/doxcolors.py",
+        "function": "gradient_text",
+        "line": 179
+      },
+      {
+        "file": "utils/lib_optimizer.py",
+        "function": "_gen_name",
+        "line": 489
+      },
+      {
+        "file": "utils/runtime.py",
+        "function": "probe_embedded",
+        "line": 604
+      },
+      {
+        "file": "utils/safe_loader.py",
+        "function": "_find_opt_py",
+        "line": 107
+      },
+      {
+        "file": "utils/vulcan_build.py",
+        "function": "ensure_native_engine",
+        "line": 27
+      }
+    ],
+    "current": [
+      {
+        "file": "utils/doxcolors.py",
+        "function": "decode_effect",
+        "line": 191
+      },
+      {
+        "file": "utils/runtime.py",
+        "function": "find_vulcan_project_root",
+        "line": 362
+      }
+    ],
+    "start_time": [
+      {
+        "file": "utils/doxcolors.py",
+        "function": "decode_effect",
+        "line": 189
+      }
+    ],
+    "frame": [
+      {
+        "file": "utils/doxcolors.py",
+        "function": "play_animation",
+        "line": 214
+      },
+      {
+        "file": "utils/doxcolors.py",
+        "function": "step",
+        "line": 279
+      },
+      {
+        "file": "utils/telemetry.py",
+        "function": "chief_heartbeat",
+        "line": 52
+      }
+    ],
+    "color": [
+      {
+        "file": "utils/doxcolors.py",
+        "function": "update",
+        "line": 299
+      },
+      {
+        "file": "utils/rescue.py",
+        "function": "get_code_context",
+        "line": 309
+      },
+      {
+        "file": "utils/telemetry.py",
+        "function": "__exit__",
+        "line": 192
+      }
+    ],
+    "frame_buffer": [
+      {
+        "file": "utils/doxcolors.py",
+        "function": "__init__",
+        "line": 349
+      }
+    ],
+    "safe_line": [
+      {
+        "file": "utils/doxcolors.py",
+        "function": "__init__",
+        "line": 345
+      }
+    ],
+    "clean_line": [
+      {
+        "file": "utils/doxcolors.py",
+        "function": "__init__",
+        "line": 344
+      }
+    ],
+    "term_width": [
+      {
+        "file": "utils/doxcolors.py",
+        "function": "__init__",
+        "line": 318
+      }
+    ],
+    "step": [
+      {
+        "file": "utils/doxcolors.py",
+        "function": "_animate",
+        "line": 416
+      }
+    ],
+    "should_clear_old": [
+      {
+        "file": "utils/doxcolors.py",
+        "function": "_animate",
+        "line": 383
+      }
+    ],
+    "expected_cursor_y": [
+      {
+        "file": "utils/doxcolors.py",
+        "function": "_animate",
+        "line": 378
+      }
+    ],
+    "t_start": [
+      {
+        "file": "utils/doxcolors.py",
+        "function": "_animate",
+        "line": 366
+      }
+    ],
+    "frame_data": [
+      {
+        "file": "utils/doxcolors.py",
+        "function": "_animate",
+        "line": 365
+      }
+    ],
+    "module": [
+      {
+        "file": "utils/doxoade_bridge.py",
+        "function": "_load_doxoade_cli",
+        "line": 22
+      },
+      {
+        "file": "utils/runtime.py",
+        "function": "load_vulcan_binary",
+        "line": 410
+      },
+      {
+        "file": "utils/runtime.py",
+        "function": "_activate_tier1",
+        "line": 513
+      }
+    ],
+    "message": [
+      {
+        "file": "utils/error_handler.py",
+        "function": "handle_error",
+        "line": 17
+      }
+    ],
+    "error_type": [
+      {
+        "file": "utils/error_handler.py",
+        "function": "handle_error",
+        "line": 16
+      }
+    ],
+    "err_type": [
+      {
+        "file": "utils/error_info.py",
+        "function": "handle_error",
+        "line": 27
+      }
+    ],
+    "node": [
+      {
+        "file": "utils/error_info.py",
+        "function": "_extract_function_signatures",
+        "line": 47
+      },
+      {
+        "file": "utils/lib_optimizer.py",
+        "function": "_has_scope_accessor",
+        "line": 232
+      },
+      {
+        "file": "utils/lib_optimizer.py",
+        "function": "_collect_used_names",
+        "line": 345
+      },
+      {
+        "file": "utils/rescue.py",
+        "function": "_extract_contract",
+        "line": 131
+      },
+      {
+        "file": "utils/runtime.py",
+        "function": "find_vulcan_project_root",
+        "line": 363
+      }
+    ],
+    "tree": [
+      {
+        "file": "utils/error_info.py",
+        "function": "_extract_function_signatures",
+        "line": 45
+      },
+      {
+        "file": "utils/lib_optimizer.py",
+        "function": "optimize_file",
+        "line": 153
+      },
+      {
+        "file": "utils/rescue.py",
+        "function": "_extract_contract",
+        "line": 130
+      }
+    ],
+    "line_no": [
+      {
+        "file": "utils/error_info.py",
+        "function": "formated_traceback",
+        "line": 101
+      }
+    ],
+    "total_mutations": [
+      {
+        "file": "utils/lib_optimizer.py",
+        "function": "optimize_file",
+        "line": 155
+      }
+    ],
+    "has_scope_access": [
+      {
+        "file": "utils/lib_optimizer.py",
+        "function": "optimize_file",
+        "line": 126
+      }
+    ],
+    "source": [
+      {
+        "file": "utils/lib_optimizer.py",
+        "function": "optimize_file",
+        "line": 114
+      },
+      {
+        "file": "utils/runtime.py",
+        "function": "find_spec",
+        "line": 287
+      }
+    ],
+    "report": [
+      {
+        "file": "utils/lib_optimizer.py",
+        "function": "optimize_file",
+        "line": 112
+      }
+    ],
+    "summary": [
+      {
+        "file": "utils/lib_optimizer.py",
+        "function": "optimize_directory",
+        "line": 227
+      }
+    ],
+    "current_line": [
+      {
+        "file": "utils/lib_optimizer.py",
+        "function": "compact_lines_safely",
+        "line": 271
+      }
+    ],
+    "bound": [
+      {
+        "file": "utils/lib_optimizer.py",
+        "function": "visit_Import",
+        "line": 368
+      }
+    ],
+    "root": [
+      {
+        "file": "utils/lib_optimizer.py",
+        "function": "visit_Import",
+        "line": 364
+      },
+      {
+        "file": "utils/runtime.py",
+        "function": "_find_or_generate_opt",
+        "line": 316
+      },
+      {
+        "file": "utils/runtime.py",
+        "function": "load_vulcan_binary",
+        "line": 376
+      },
+      {
+        "file": "utils/runtime.py",
+        "function": "activate_vulcan",
+        "line": 559
+      },
+      {
+        "file": "utils/runtime.py",
+        "function": "probe_embedded",
+        "line": 601
+      },
+      {
+        "file": "utils/safe_loader.py",
+        "function": "_find_opt_py",
+        "line": 104
+      }
+    ],
+    "child": [
+      {
+        "file": "utils/lib_optimizer.py",
+        "function": "_minify",
+        "line": 443
+      },
+      {
+        "file": "utils/lib_optimizer.py",
+        "function": "_all_names_in",
+        "line": 470
+      }
+    ],
+    "string_refs": [
+      {
+        "file": "utils/lib_optimizer.py",
+        "function": "_minify",
+        "line": 438
+      }
+    ],
+    "length": [
+      {
+        "file": "utils/lib_optimizer.py",
+        "function": "_short_name_generator",
+        "line": 568
+      }
+    ],
+    "formatter": [
+      {
+        "file": "utils/logging_utils.py",
+        "function": "setup_logger",
+        "line": 11
+      }
+    ],
+    "handler": [
+      {
+        "file": "utils/logging_utils.py",
+        "function": "setup_logger",
+        "line": 10
+      }
+    ],
+    "logger": [
+      {
+        "file": "utils/logging_utils.py",
+        "function": "setup_logger",
+        "line": 7
+      },
+      {
+        "file": "utils/meta_finder.py",
+        "function": "_setup_logger",
+        "line": 61
+      },
+      {
+        "file": "utils/meta_finder.py",
+        "function": "install",
+        "line": 536
+      }
+    ],
+    "stem_base": [
+      {
+        "file": "utils/meta_finder.py",
+        "function": "is_binary_candidate",
+        "line": 31
+      }
+    ],
+    "safe_full": [
+      {
+        "file": "utils/meta_finder.py",
+        "function": "is_binary_candidate",
+        "line": 30
+      }
+    ],
+    "loader": [
+      {
+        "file": "utils/meta_finder.py",
+        "function": "try_load_pyd",
+        "line": 42
+      },
+      {
+        "file": "utils/meta_finder.py",
+        "function": "find_spec",
+        "line": 217
+      },
+      {
+        "file": "utils/meta_finder.py",
+        "function": "find_spec",
+        "line": 387
+      },
+      {
+        "file": "utils/meta_finder.py",
+        "function": "_make_spec",
+        "line": 476
+      },
+      {
+        "file": "utils/runtime.py",
+        "function": "find_spec",
+        "line": 303
+      }
+    ],
+    "candidate_name": [
+      {
+        "file": "utils/meta_finder.py",
+        "function": "_find_project_binary",
+        "line": 148
+      }
+    ],
+    "hbc6_name": [
+      {
+        "file": "utils/meta_finder.py",
+        "function": "_find_project_binary",
+        "line": 139
+      }
+    ],
+    "stem": [
+      {
+        "file": "utils/meta_finder.py",
+        "function": "_find_project_binary",
+        "line": 134
+      },
+      {
+        "file": "utils/meta_finder.py",
+        "function": "_find_hbc6",
+        "line": 250
+      },
+      {
+        "file": "utils/runtime.py",
+        "function": "_find_pyd_for_source",
+        "line": 101
+      }
+    ],
+    "path_hash": [
+      {
+        "file": "utils/meta_finder.py",
+        "function": "_find_project_binary",
+        "line": 133
+      }
+    ],
+    "abs_path": [
+      {
+        "file": "utils/meta_finder.py",
+        "function": "_find_project_binary",
+        "line": 132
+      }
+    ],
+    "bin_path": [
+      {
+        "file": "utils/meta_finder.py",
+        "function": "find_spec",
+        "line": 214
+      },
+      {
+        "file": "utils/meta_finder.py",
+        "function": "find_spec",
+        "line": 338
+      },
+      {
+        "file": "utils/runtime.py",
+        "function": "find_spec",
+        "line": 297
+      },
+      {
+        "file": "utils/runtime.py",
+        "function": "load_vulcan_binary",
+        "line": 388
+      },
+      {
+        "file": "utils/runtime.py",
+        "function": "_activate_tier1",
+        "line": 505
+      },
+      {
+        "file": "utils/vulcan_build.py",
+        "function": "ensure_native_engine",
+        "line": 14
+      }
+    ],
+    "py_path": [
+      {
+        "file": "utils/meta_finder.py",
+        "function": "find_spec",
+        "line": 209
+      },
+      {
+        "file": "utils/meta_finder.py",
+        "function": "find_spec",
+        "line": 335
+      }
+    ],
+    "hbc6_file": [
+      {
+        "file": "utils/meta_finder.py",
+        "function": "_find_hbc6",
+        "line": 251
+      }
+    ],
+    "content_hash": [
+      {
+        "file": "utils/meta_finder.py",
+        "function": "_find_hbc6",
+        "line": 244
+      }
+    ],
+    "opt_path": [
+      {
+        "file": "utils/meta_finder.py",
+        "function": "find_spec",
+        "line": 382
+      },
+      {
+        "file": "utils/meta_finder.py",
+        "function": "_make_spec",
+        "line": 472
+      },
+      {
+        "file": "utils/runtime.py",
+        "function": "find_spec",
+        "line": 290
+      },
+      {
+        "file": "utils/runtime.py",
+        "function": "_activate_tier2",
+        "line": 482
+      }
+    ],
+    "opt_root": [
+      {
+        "file": "utils/meta_finder.py",
+        "function": "find_spec",
+        "line": 381
+      },
+      {
+        "file": "utils/meta_finder.py",
+        "function": "_make_spec",
+        "line": 471
+      },
+      {
+        "file": "utils/runtime.py",
+        "function": "_resolve_opt_path",
+        "line": 440
+      }
+    ],
+    "origin_path": [
+      {
+        "file": "utils/meta_finder.py",
+        "function": "find_spec",
+        "line": 380
+      },
+      {
+        "file": "utils/meta_finder.py",
+        "function": "_make_spec",
+        "line": 470
+      }
+    ],
+    "gd_path": [
+      {
+        "file": "utils/meta_finder.py",
+        "function": "find_spec",
+        "line": 346
+      }
+    ],
+    "native_name": [
+      {
+        "file": "utils/meta_finder.py",
+        "function": "find_spec",
+        "line": 321
+      },
+      {
+        "file": "utils/meta_finder.py",
+        "function": "_make_spec",
+        "line": 464
+      },
+      {
+        "file": "utils/runtime.py",
+        "function": "find_spec",
+        "line": 299
+      },
+      {
+        "file": "utils/runtime.py",
+        "function": "_activate_tier1",
+        "line": 512
+      }
+    ],
+    "origin_name": [
+      {
+        "file": "utils/meta_finder.py",
+        "function": "find_spec",
+        "line": 315
+      }
+    ],
+    "actual_hash": [
+      {
+        "file": "utils/meta_finder.py",
+        "function": "find_spec",
+        "line": 307
+      }
+    ],
+    "expected_hash": [
+      {
+        "file": "utils/meta_finder.py",
+        "function": "find_spec",
+        "line": 306
+      }
+    ],
+    "lib_bin_enabled": [
+      {
+        "file": "utils/meta_finder.py",
+        "function": "find_spec",
+        "line": 282
+      }
+    ],
+    "module_part": [
+      {
+        "file": "utils/meta_finder.py",
+        "function": "find_spec",
+        "line": 281
+      }
+    ],
+    "finder": [
+      {
+        "file": "utils/meta_finder.py",
+        "function": "_resolve_py_path_as_spec",
+        "line": 425
+      },
+      {
+        "file": "utils/runtime.py",
+        "function": "_resolve_original_spec",
+        "line": 268
+      },
+      {
+        "file": "utils/runtime.py",
+        "function": "install_meta_finder",
+        "line": 336
+      }
+    ],
+    "pe_offset": [
+      {
+        "file": "utils/meta_finder.py",
+        "function": "is_binary_valid_for_host",
+        "line": 498
+      }
+    ],
+    "error_text": [
+      {
+        "file": "utils/nexus.py",
+        "function": "wrapper",
+        "line": 38
+      }
+    ],
+    "project_name": [
+      {
+        "file": "utils/nexus.py",
+        "function": "wrapper",
+        "line": 29
+      }
+    ],
+    "sql_upper": [
+      {
+        "file": "utils/nexus_db.py",
+        "function": "execute",
+        "line": 26
+      }
+    ],
+    "optimizer": [
+      {
+        "file": "utils/opt_cache.py",
+        "function": "generate_opt_py",
+        "line": 122
+      }
+    ],
+    "tmp_file": [
+      {
+        "file": "utils/opt_cache.py",
+        "function": "generate_opt_py",
+        "line": 120
+      }
+    ],
+    "clean_ext": [
+      {
+        "file": "utils/path_utils.py",
+        "function": "is_ignored_extension",
+        "line": 33
+      }
+    ],
+    "part": [
+      {
+        "file": "utils/path_utils.py",
+        "function": "should_exclude_path",
+        "line": 42
+      }
+    ],
+    "state": [
+      {
+        "file": "utils/rescue.py",
+        "function": "_collect_fixes_for_crime",
+        "line": 64
+      }
+    ],
+    "var_name": [
+      {
+        "file": "utils/rescue.py",
+        "function": "_extract_contract",
+        "line": 137
+      }
+    ],
+    "padding": [
+      {
+        "file": "utils/rescue.py",
+        "function": "_view_align",
+        "line": 277
+      }
+    ],
+    "clean_text": [
+      {
+        "file": "utils/rescue.py",
+        "function": "_view_align",
+        "line": 276
+      }
+    ],
+    "is_target": [
+      {
+        "file": "utils/rescue.py",
+        "function": "get_code_context",
+        "line": 307
+      }
+    ],
+    "start": [
+      {
+        "file": "utils/rescue.py",
+        "function": "get_code_context",
+        "line": 303
+      }
+    ],
+    "user_code": [
+      {
+        "file": "utils/rescue.py",
+        "function": "_interactive_inspection",
+        "line": 386
+      }
+    ],
+    "next_line": [
+      {
+        "file": "utils/rescue.py",
+        "function": "_interactive_inspection",
+        "line": 381
+      }
+    ],
+    "context": [
+      {
+        "file": "utils/rescue.py",
+        "function": "_interactive_inspection",
+        "line": 362
+      },
+      {
+        "file": "utils/rescue.py",
+        "function": "_render_tactical_dossier",
+        "line": 502
+      }
+    ],
+    "error_raw": [
+      {
+        "file": "utils/rescue.py",
+        "function": "_render_tactical_dossier",
+        "line": 542
+      }
+    ],
+    "color_f": [
+      {
+        "file": "utils/rescue.py",
+        "function": "_render_tactical_dossier",
+        "line": 526
+      }
+    ],
+    "label": [
+      {
+        "file": "utils/rescue.py",
+        "function": "_render_tactical_dossier",
+        "line": 525
+      },
+      {
+        "file": "utils/telemetry.py",
+        "function": "__exit__",
+        "line": 193
+      }
+    ],
+    "bar_size": [
+      {
+        "file": "utils/rescue.py",
+        "function": "_render_tactical_dossier",
+        "line": 486
+      }
+    ],
+    "is_nt_error": [
+      {
+        "file": "utils/rescue.py",
+        "function": "_render_tactical_dossier",
+        "line": 438
+      }
+    ],
+    "act_label": [
+      {
+        "file": "utils/rescue.py",
+        "function": "activate_protocol",
+        "line": 695
+      }
+    ],
+    "sys_label": [
+      {
+        "file": "utils/rescue.py",
+        "function": "activate_protocol",
+        "line": 694
+      }
+    ],
+    "clean_log": [
+      {
+        "file": "utils/rescue.py",
+        "function": "activate_protocol",
+        "line": 677
+      }
+    ],
+    "target_abs": [
+      {
+        "file": "utils/rescue.py",
+        "function": "activate_protocol",
+        "line": 669
+      }
+    ],
+    "file_label": [
+      {
+        "file": "utils/rescue.py",
+        "function": "activate_protocol",
+        "line": 616
+      }
+    ],
+    "trace_text": [
+      {
+        "file": "utils/rescue.py",
+        "function": "activate_protocol",
+        "line": 559
+      }
+    ],
+    "context_vars": [
+      {
+        "file": "utils/rescue.py",
+        "function": "activate_protocol",
+        "line": 558
+      }
+    ],
+    "full_module_name": [
+      {
+        "file": "utils/runtime.py",
+        "function": "_load_isolated_module",
+        "line": 37
+      }
+    ],
+    "origin": [
+      {
+        "file": "utils/runtime.py",
+        "function": "exec_module",
+        "line": 150
+      }
+    ],
+    "opt_stem": [
+      {
+        "file": "utils/runtime.py",
+        "function": "_overlay_opt_py",
+        "line": 175
+      }
+    ],
+    "orig_name": [
+      {
+        "file": "utils/runtime.py",
+        "function": "_inject_pyd",
+        "line": 223
+      },
+      {
+        "file": "utils/runtime.py",
+        "function": "_activate_tier1",
+        "line": 520
+      }
+    ],
+    "root_str": [
+      {
+        "file": "utils/runtime.py",
+        "function": "install_meta_finder",
+        "line": 331
+      },
+      {
+        "file": "utils/runtime.py",
+        "function": "uninstall_meta_finder",
+        "line": 344
+      },
+      {
+        "file": "utils/runtime.py",
+        "function": "load_vulcan_binary",
+        "line": 393
+      }
+    ],
+    "old_path": [
+      {
+        "file": "utils/runtime.py",
+        "function": "load_vulcan_binary",
+        "line": 391
+      }
+    ],
+    "local_oc": [
+      {
+        "file": "utils/runtime.py",
+        "function": "_resolve_opt_path",
+        "line": 423
+      }
+    ],
+    "main_file": [
+      {
+        "file": "utils/runtime.py",
+        "function": "_probe_resolve_root",
+        "line": 531
+      }
+    ],
+    "source_path": [
+      {
+        "file": "utils/runtime.py",
+        "function": "activate_vulcan",
+        "line": 563
+      }
+    ],
+    "current_hash": [
+      {
+        "file": "utils/telemetry.py",
+        "function": "chief_heartbeat",
+        "line": 68
+      }
+    ],
+    "caller": [
+      {
+        "file": "utils/telemetry.py",
+        "function": "chief_heartbeat",
+        "line": 54
+      }
+    ],
+    "cache_key": [
+      {
+        "file": "utils/telemetry.py",
+        "function": "chief_heartbeat",
+        "line": 48
+      }
+    ],
+    "action_upper": [
+      {
+        "file": "utils/telemetry.py",
+        "function": "chief_heartbeat",
+        "line": 47
+      }
+    ],
+    "subsystem_upper": [
+      {
+        "file": "utils/telemetry.py",
+        "function": "chief_heartbeat",
+        "line": 46
+      }
+    ],
+    "unique_str": [
+      {
+        "file": "utils/telemetry.py",
+        "function": "add_finding",
+        "line": 122
+      }
+    ],
+    "f_path": [
+      {
+        "file": "utils/telemetry.py",
+        "function": "add_finding",
+        "line": 118
+      }
+    ],
+    "compressed_payload": [
+      {
+        "file": "utils/telemetry.py",
+        "function": "__exit__",
+        "line": 175
+      }
+    ],
+    "raw_payload": [
+      {
+        "file": "utils/telemetry.py",
+        "function": "__exit__",
+        "line": 174
+      }
+    ],
+    "error_data": [
+      {
+        "file": "utils/telemetry.py",
+        "function": "__exit__",
+        "line": 160
+      }
+    ],
+    "src_path": [
+      {
+        "file": "utils/vulcan_build.py",
+        "function": "ensure_native_engine",
+        "line": 44
+      }
+    ],
+    "src_name": [
+      {
+        "file": "utils/vulcan_build.py",
+        "function": "ensure_native_engine",
+        "line": 43
+      }
+    ],
+    "legacy_path": [
+      {
+        "file": "utils/vulcan_build.py",
+        "function": "ensure_native_engine",
+        "line": 17
+      }
+    ],
+    "project_root": [
+      {
+        "file": "utils/vulcan_build.py",
+        "function": "ensure_native_engine",
+        "line": 11
+      }
+    ],
+    "cpu_limit": [
+      {
+        "file": "utils/warden.py",
+        "function": "apply_resource_limits",
+        "line": 53
+      }
+    ]
+  }
+}
