@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SysUtils Dashboard</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="night">
+<header>
+  <div class="logo"><span class="box">⚡</span><span>sysutils_gui</span></div>
+  <button class="btn-icon" id="themeToggle" title="Alternar Tema">☀</button>
+</header>
+
+<main>
+  <section class="card">
+    <h2>// status do sistema</h2>
+    <div class="status-row"><span class="label">Backend:</span><span class="value" id="backend-status">Aguardando...</span></div>
+    <div class="status-row"><span class="label">Plataforma:</span><span class="value" id="platform-status">Detectando...</span></div>
+  </section>
+
+  <section class="card">
+    <h2>// ações remotas</h2>
+    <div class="button-grid">
+      <button class="btn primary" id="btn-ping">📡 Ping Backend</button>
+      <button class="btn" id="btn-android">🤖 Checar Android SDK</button>
+      <button class="btn" id="btn-echo">🔄 Echo Test</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>// console hermes</h2>
+    <div class="log-output" id="log-output"><div class="log-line">> Inicializando ponte Hermes...</div></div>
+  </section>
+</main>
+
+<footer>
+  <span>doxoade sysutils v1.0</span>
+  <span class="cursor">█</span>
+</footer>
+
+<script src="dx_hermes.js"></script>
+<script src="dx_telemetry.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

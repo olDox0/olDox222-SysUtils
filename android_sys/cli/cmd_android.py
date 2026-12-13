@@ -8,7 +8,8 @@ from __future__ import annotations
 import click
 from pathlib import Path
 from android_sys.core import (
-    installer, adb_manager, scrcpy_runner, sdk_installer, apk_builder, audio_policy, audio_monitor
+    installer, adb_manager, scrcpy_runner, sdk_installer, apk_builder, audio_policy,
+    audio_monitor, hermes_android
 )
 
 @click.group(name="android")
@@ -46,6 +47,12 @@ def cmd_sdk_status():
         click.secho("✔ [PRONTO] Todas as ferramentas essenciais para build estão operacionais!\n", fg="green", bold=True)
     else:
         click.secho("⚠ [INCOMPLETO] Execute 'sysutils android sdk setup' para simular ou '--apply' para baixar.\n", fg="yellow")
+
+@sdk_group.command("install-jdk")
+def cmd_install_jdk():
+    ok, msg = sdk_installer.install_minimal_jdk_via_jlink()
+    click.secho(f"[{'OK' if ok else 'FALHA'}] {msg}", fg="green" if ok else "red")
+
 
 @sdk_group.command("setup")
 @click.option("--apply", "apply_changes", is_flag=True, help="Efetua o download real. Sem isto roda em Dry-Run seguro.")
@@ -159,7 +166,8 @@ def cmd_devices():
 @click.option("--out", "out_file", type=click.Path(dir_okay=False), default=None,
               help="Caminho de saída do APK gerado.")
 @click.option("--apply", "apply_changes", is_flag=True, help="Efetua o build real. Padrão: Dry-Run seguro.")
-def cmd_build(src_dir: str | None, out_file: str | None, apply_changes: bool):
+@click.option("--require-shizuku", is_flag=True, help="Baixa libs Shizuku (só se o app usar)")
+def cmd_build(src_dir, out_file, apply_changes, require_shizuku):
     """Compila o APK com a interface webview do Benzaiten sem Android Studio."""
     modo = "EXECUÇÃO REAL" if apply_changes else "DRY-RUN (Simulação)"
     click.secho(f"\n[*] Iniciando pipeline de build Benzaiten NeoGUI [{modo}]...", fg="cyan", bold=True)
@@ -170,8 +178,9 @@ def cmd_build(src_dir: str | None, out_file: str | None, apply_changes: bool):
     ok, msg, logs = apk_builder.build_apk(
         source_assets_dir=source_path,
         output_apk=dest_path,
-        dry_run=not apply_changes
+        dry_run=not apply_changes,
     )
+
 
     for l in logs:
         click.echo(f"  {l}")
@@ -212,7 +221,13 @@ def cmd_run(src_dir: str | None):
         click.secho("[ERRO] Não foi possível localizar o celular na rede Wi-Fi. Conecte com 'sysutils android connect'.", fg="red")
         return
 
+
+
     target = devs[0]
+    click.secho(f"[*] Instalando {apk_path.name} em {target} pelo ar...", fg="cyan")
+    # Desinstala versão anterior para evitar INSTALL_FAILED_UPDATE_INCOMPATIBLE
+    adb_manager.run_adb(["-s", target, "uninstall", "com.doxoade.benzaiten"])
+
     click.secho(f"[*] Instalando {apk_path.name} em {target} pelo ar...", fg="cyan")
     ok_i, msg_i = adb_manager.install_apk(target, apk_path)
     if not ok_i:
@@ -295,3 +310,47 @@ def cmd_audio_apps(needle: str):
         click.secho(f"○ Nenhum pacote contém '{needle}'.", fg="yellow"); return
     for p in pkgs:
         click.secho(f"  ● {p}", fg="green")
+
+@cli.command("telemetry")
+@click.option("--interval", default=2.0, show_default=True, type=float,
+              help="Intervalo de atualização do dashboard (segundos).")
+def cmd_telemetry(interval: float):
+    """Dashboard de telemetria da ponte Hermes (latência, heartbeat, throughput)."""
+    from android_sys.core import hermes_android
+    
+    devs = adb_manager.get_connected_devices()
+    if not devs:
+        click.secho("[ERRO] Nenhum celular conectado.", fg="red")
+        return
+    target = devs[0]
+    click.secho(f"📡 Telemetria Hermes — {target} (Ctrl+C para sair)", fg="cyan", bold=True)
+
+    latest = {"rt": [], "hb": "unknown", "tel": {}}
+    def on_event(ev):
+        if ev["kind"] == "roundtrip":
+            latest["rt"].append(ev["rt_ms"])
+            latest["rt"] = latest["rt"][-50:]
+        elif ev["kind"] == "telemetry":
+            latest["tel"] = ev["data"]
+        elif ev["kind"] == "error":
+            latest["hb"] = "error"
+
+    t, stop = hermes_android.start_collector(target, on_event=on_event)
+    try:
+        while True:
+            click.clear()
+            rt = latest["rt"]
+            p50 = sorted(rt)[len(rt)//2] if rt else 0
+            p95 = sorted(rt)[int(len(rt)*0.95)] if rt else 0
+            tel = latest["tel"]
+            click.secho("═══ HERMES TELEMETRY ═══", fg="cyan", bold=True)
+            click.echo(f"  Round-trip   : p50={p50}ms  p95={p95}ms  (n={len(rt)})")
+            click.echo(f"  Heartbeat    : {tel.get('heartbeat',{}).get('state', latest['hb'])}")
+            click.echo(f"  Throughput   : {tel.get('throughput_kbps','0')} kbps")
+            click.echo(f"  Calls/Erros  : {tel.get('calls',0)} / {tel.get('errors',0)}")
+            click.echo(f"  Uptime       : {tel.get('uptime_s',0)}s")
+            click.echo(f"  Log          : {hermes_android.LOG_DIR}")
+            import time; time.sleep(interval)
+    except KeyboardInterrupt:
+        stop.set()
+        click.secho("\n[OK] Telemetria encerrada.", fg="green")

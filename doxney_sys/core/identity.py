@@ -33,20 +33,19 @@ class NodeIdentity:
                 codename = custom_name or data.get("codename", random.choice(DEFAULT_CODENAMES))
                 ident = cls(node_id, codename)
                 if custom_name and custom_name != data.get("codename"):
-                    ident.save()
+                    ident.persist()
                 return ident
             except Exception:
-                pass  # Em caso de JSON corrompido, recria abaixo
+                pass
 
-        # Nova identidade
         node_id = str(uuid.uuid4())[:8]
         codename = custom_name or random.choice(DEFAULT_CODENAMES)
         ident = cls(node_id, codename)
-        ident.save()
+        ident.persist()
         return ident
 
-    def save(self):
-        """Persiste identidade em dox_storage/identity.json."""
+    def persist(self):
+        """Salva a identidade em dox_storage/identity.json."""
         ensure_storage()
         payload = {
             "node_id": self.node_id,
@@ -58,4 +57,4 @@ if __name__ == "__main__":
     print("[TESTE] Validando NodeIdentity...")
     ident = NodeIdentity.load_or_create(custom_name="test_node")
     assert ident.codename == "test_node"
-    print(f"[OK] Identidade carregada: Codinome={ident.codename} | ID={ident.node_id}")
+    print(f"[OK] Identidade carregada: {ident.codename} ({ident.node_id})")

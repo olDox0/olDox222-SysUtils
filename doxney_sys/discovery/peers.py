@@ -28,7 +28,7 @@ class PeerTable:
         self._peers: Dict[str, Peer] = {}
         self.ttl = ttl_seconds
 
-    def upsert(
+    def register_peer(
         self,
         node_id: str,
         codename: str,
@@ -73,7 +73,7 @@ class PeerTable:
         self.purge_expired()
         return list(self._peers.values())
 
-    def match(self, target: str) -> Optional[Peer]:
+    def find_peer(self, target: str) -> Optional[Peer]:
         """Busca nó ativo por Codinome exato, prefixo de ID ou IP."""
         query = target.strip().lower()
         self.purge_expired()
@@ -85,10 +85,9 @@ class PeerTable:
 if __name__ == "__main__":
     print("[TESTE] Validando PeerTable com Codinomes...")
     table = PeerTable()
-    table.upsert("a1b2c3d4", "apricot", "WinNode-olDox", "192.168.18.52", 47881)
+    table.register_peer("a1b2c3d4", "apricot", "WinNode-olDox", "192.168.18.52", 47881)
     
-    assert table.match("apricot") is not None
-    assert table.match("a1b2") is not None
-    assert table.match("192.168.18.52") is not None
+    assert table.find_peer("apricot") is not None
+    assert table.find_peer("a1b2") is not None
+    assert table.find_peer("192.168.18.52") is not None
     print("[OK] Resolução por codinome, ID e IP validada com sucesso!")
-
