@@ -95,3 +95,4 @@ thirdparty/w64devkit/
 *.app
 bin/
 obj/
+dox_storage/
