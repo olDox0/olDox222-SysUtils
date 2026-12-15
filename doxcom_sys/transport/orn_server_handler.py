@@ -21,6 +21,7 @@ class OrnServerHandler:
 
     MODEL_ALIAS = "qwen2.5-coder-q2k"
     N_CTX = 4096
+    MAX_PROMPT_BYTES = 256 * 1024   # blitzplan: prompt <= 256KB (risco "LAN saturada")
 
     def __init__(self):
         self.repo_root = paths.repo_root()
@@ -113,6 +114,14 @@ class OrnServerHandler:
         timeout_s = meta.get("timeout_s", 120)
         print(f"[ORN] REQ {req_id}: prompt={len(prompt)} chars, max_tokens={max_tokens}")
         t0 = time.time()
+        size = len(prompt.encode("utf-8"))
+        if size > self.MAX_PROMPT_BYTES:
+            msg = f"prompt de {size} bytes excede o limite de {self.MAX_PROMPT_BYTES}"
+            writer.write(FramingProtocol.encode_frame(MsgType.ORN_INFER_ERR, {
+                "req_id": req_id, "code": "QUOTA", "msg": msg}))
+            await writer.drain()
+            print(f"[ORN] ERR {req_id} [QUOTA]: {msg}")
+            return
         try:
             text, code, msg = await self._bridge_query(prompt, max_tokens, timeout_s, req_id)
             elapsed = time.time() - t0

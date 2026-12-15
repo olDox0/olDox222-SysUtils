@@ -26,6 +26,9 @@ class OrnClientError(Exception):
         super().__init__(f"[{code}] {message}")
 
 
+_RESP_MARGIN_S = 5.0
+
+
 def _is_ip(value: str) -> bool:
     try:
         ipaddress.ip_address(value)
@@ -147,8 +150,12 @@ class OrnClient:
             writer.write(FramingProtocol.encode_frame(MsgType.ORN_INFER_REQ, req_meta))
             await writer.drain()
 
-            msg_type, meta, _ = await asyncio.wait_for(
-                FramingProtocol.decode_frame(reader), timeout=self.timeout)
+            # Margem: o erro TIMEOUT nomeado do servidor (timeout_s) deve chegar ANTES do nosso.
+            try:
+                msg_type, meta, _ = await asyncio.wait_for(
+                    FramingProtocol.decode_frame(reader), timeout=self.timeout + _RESP_MARGIN_S)
+            except asyncio.TimeoutError:
+                raise OrnClientError("TIMEOUT", f"sem resposta do host em {self.timeout + _RESP_MARGIN_S:g}s")
 
             if msg_type == MsgType.ORN_INFER_RESP:
                 return {
