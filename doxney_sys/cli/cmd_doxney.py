@@ -250,5 +250,13 @@ def cmd_send(target, file_path):
 
     asyncio.run(_send())
 
+# F0-FORMAL T2/T3: doctor + provision (falha nunca derruba a CLI base)
+try:
+    from doxcom_sys.cli.cmd_ops import register_ops
+    register_ops(cli)
+except Exception as _ops_err:
+    import sys as _sys
+    print(f"[warn] ops indisponíveis: {_ops_err}", file=_sys.stderr)
+
 if __name__ == "__main__":
     cli()

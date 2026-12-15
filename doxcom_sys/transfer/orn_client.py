@@ -64,7 +64,8 @@ class OrnClient:
         reader, writer = await asyncio.open_connection(self._server_ip, self._server_port)
         try:
             # Calcula SHA local
-            repo_root = Path.cwd()
+            from doxcom_sys.utils import paths as _paths
+            repo_root = _paths.repo_root()
             local_sha = compute_repo_sha(repo_root)
             
             # Envia ORN_HELLO

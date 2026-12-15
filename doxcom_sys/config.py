@@ -1,33 +1,31 @@
-# doxney_sys/config.py
-"""
-Configurações Globais e Constantes do Subsistema Doxney.
-Define limites de cota (100MB), portas padrão, buffers e diretórios seguros.
-"""
+# doxcom_sys/config.py
+"""Configurações globais — delega para utils.paths (fonte única, F0-FORMAL T1)."""
 import os
 from pathlib import Path
 
-# Limites Operacionais
-MAX_FILE_SIZE_BYTES = 100 * 1024 * 1024  # Estritamente 100 MB
-CHUNK_SIZE_BYTES = 256 * 1024           # 256 KB por chunk STRAP
+from doxcom_sys.utils.paths import (
+    storage_dir, received_dir, temp_dir, data_port, discovery_port,
+)
 
-# Portas Padrão de Rede
-DEFAULT_DISCOVERY_PORT = 47880  # UDP Broadcast
-DEFAULT_DATA_PORT = 47881       # TCP Control/Data
+MAX_FILE_SIZE_BYTES = 100 * 1024 * 1024
+CHUNK_SIZE_BYTES = 256 * 1024
 
-# Estrutura de Diretórios
-# F0(a): storage home-based (cwd-independent, nunca em git)
-BASE_DIR = Path(os.environ.get("DOXCOM_HOME")
-                or (Path.home() / ".doxoade" / "doxcom"))
+DEFAULT_DISCOVERY_PORT = discovery_port()
+DEFAULT_DATA_PORT = data_port()
+
+BASE_DIR = storage_dir()
 STORAGE_DIR = BASE_DIR
-RECEIVED_DIR = STORAGE_DIR / "received"
-TEMP_DIR = STORAGE_DIR / "in_flight"
+RECEIVED_DIR = received_dir()
+TEMP_DIR = temp_dir()
 
 MAGIC_BYTES = b"DOXN"
+
 
 def ensure_storage():
     """Garante a existência das pastas seguras."""
     RECEIVED_DIR.mkdir(parents=True, exist_ok=True)
     TEMP_DIR.mkdir(parents=True, exist_ok=True)
+
 
 if __name__ == "__main__":
     ensure_storage()

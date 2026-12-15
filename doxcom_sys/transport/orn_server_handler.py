@@ -15,7 +15,8 @@ class OrnServerHandler:
     """Handler de requisições ORN no servidor."""
     
     def __init__(self):
-        self.repo_root = Path.cwd()
+        from doxcom_sys.utils import paths as _paths
+        self.repo_root = _paths.repo_root()
         self.local_sha: Optional[str] = None
         self._pending_requests = {}  # req_id → asyncio.Future
     
