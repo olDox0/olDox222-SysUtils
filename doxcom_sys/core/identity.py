@@ -1,6 +1,6 @@
-# doxney_sys/core/identity.py
+# doxcom_sys/core/identity.py
 """
-Gerenciamento de Identidade Persistente e Codinomes para Nós Doxney.
+Gerenciamento de Identidade Persistente e Codinomes para Nós Doxcom.
 Garante que cada máquina mantenha seu codinome e UUID estáveis entre reinicializações.
 """
 import json

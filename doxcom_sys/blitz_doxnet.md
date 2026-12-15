@@ -1,8 +1,8 @@
-Com base nas diretrizes do **ProDeNov** (Protocolo de Desenvolvimento Novíssimo) e na integração com o orquestrador Zeus do `main.py` (do ecossistema *SysUtils/Doxoade*), apresento o **Blitzplan / Blueprint Oficial** para o subsistema `doxney_sys`.
+Com base nas diretrizes do **ProDeNov** (Protocolo de Desenvolvimento Novíssimo) e na integração com o orquestrador Zeus do `main.py` (do ecossistema *SysUtils/Doxoade*), apresento o **Blitzplan / Blueprint Oficial** para o subsistema `doxcom_sys`.
 
 ---
 
-# 📋 BLITZPLAN: DOXNEY_SYS (v1.0)
+# 📋 BLITZPLAN: DOXCOM_SYS (v1.0)
 > **Padrão:** ProDeNov | **Alvo:** Windows (IOCP / Python 3.12) | **Limite:** 100 MB | **Arquitetura:** STRAP + Mesh P2P
 
 ---
@@ -11,7 +11,7 @@ Com base nas diretrizes do **ProDeNov** (Protocolo de Desenvolvimento Novíssimo
 
 * **O que (What):** Sistema de comunicação e distribuição de arquivos (*peer-to-peer*) em rede local (LAN), com limite estrito de 100 MB por carga e protocolo de sinalização assíncrono.
 * **Quem (Who):** Ferramentas da suíte *SysUtils* operadas localmente por administradores ou nós autônomos.
-* **Onde (Where):** Ambiente Windows (10/11 x64), integrado ao Zeus Lazy Group do `main.py` sob o namespace `doxney_sys/`.
+* **Onde (Where):** Ambiente Windows (10/11 x64), integrado ao Zeus Lazy Group do `main.py` sob o namespace `doxcom_sys/`.
 * **Quando (When):** Comunicação sob demanda e presença contínua em segundo plano (*daemon/worker* leve).
 * **Quanto (How Much):** Arquivos $\le 100\text{ MB}$ ($104.857.600$ bytes); memória máxima de buffer por transferência $\le 2\text{ MB}$; arquivos de código $\le 50\text{ KB}$.
 * **Por que (Why):** Compartilhamento rápido sem dependência de nuvem, sem saturação de RAM, resiliente contra falhas de rede e com auditoria de integridade nativa.
@@ -23,7 +23,7 @@ Com base nas diretrizes do **ProDeNov** (Protocolo de Desenvolvimento Novíssimo
 ## 2. Boundaries & Concerns (Separação de Responsabilidades)
 
 ```
-               [ CLI: cmd_doxney.py (Zeus Lazy Map) ]
+               [ CLI: cmd_doxcom.py (Zeus Lazy Map) ]
                                 |
                   [ Core: Node Lifecycle & Bus ]
                    /                          \
@@ -41,7 +41,7 @@ Com base nas diretrizes do **ProDeNov** (Protocolo de Desenvolvimento Novíssimo
    * `transport`: Cuida do empacotamento, envio e recebimento de frames de controle.
    * `transfer`: Lida com o fluxo contínuo dos 100 MB (leitura, envio, escrita, verificação).
    * `storage`: Validação de paths no Windows, bloqueio (*file locks*) e quarentena.
-3. **Deploy & Runner:** Executado via `sysutils doxney` acionado pelo orquestrador Zeus (`SysUtilsLazyGroup`).
+3. **Deploy & Runner:** Executado via `sysutils doxnet` acionado pelo orquestrador Zeus (`SysUtilsLazyGroup`).
 
 ---
 
@@ -64,8 +64,8 @@ Com base nas diretrizes do **ProDeNov** (Protocolo de Desenvolvimento Novíssimo
 * **Plano A (Principal):** Emissor de *UDP Broadcast* periódico na sub-rede com heartbeat JSON contendo `(node_id, host, port, ttl)`.
 * **Plano B (Contingência):** Se o roteador bloquear broadcast UDP, alternar para varredura dirigida ou tabela de nós conhecidos (`nodes.json`) com checagem TCP Ping direta.
 * **Checklist:**
-  - [ ] Implementar `doxney_sys/discovery/beacon.py`
-  - [ ] Implementar `doxney_sys/discovery/peers.py`
+  - [ ] Implementar `doxcom_sys/discovery/beacon.py`
+  - [ ] Implementar `doxcom_sys/discovery/peers.py`
   - [ ] Auto-teste com `__main__` simulando dois nós na mesma máquina.
 
 ---
@@ -75,8 +75,8 @@ Com base nas diretrizes do **ProDeNov** (Protocolo de Desenvolvimento Novíssimo
 * **Plano A (Principal):** Framing binário com prefixo fixo: `MAGIC(4B) + MSG_TYPE(2B) + LENGTH(4B) + PAYLOAD(NB)`.
 * **Plano B (Contingência):** Se o parser binário apresentar complexidade de manutenção, adotar `asyncio.StreamReader.readuntil(b"\n")` com payloads base64/JSON delimitados por nova linha.
 * **Checklist:**
-  - [ ] Implementar `doxney_sys/transport/framing.py`
-  - [ ] Implementar `doxney_sys/transport/connection.py`
+  - [ ] Implementar `doxcom_sys/transport/framing.py`
+  - [ ] Implementar `doxcom_sys/transport/connection.py`
   - [ ] Teste de estresse com envio contínuo de mensagens curtas.
 
 ---
@@ -86,7 +86,7 @@ Com base nas diretrizes do **ProDeNov** (Protocolo de Desenvolvimento Novíssimo
 * **Plano A (Principal):** *Async Chunk Streaming* com blocos de 256 KB. Emissão de metadados prévios com validação rígida de tamanho $\le 100\text{ MB}$. Escrita em `.doxpart`, cálculo incremental de SHA-256 e renomeação atômica.
 * **Plano B (Contingência):** Se houver lentidão de I/O no Windows Proactor, elevar o chunk para 1 MB e delegar a leitura/escrita para `asyncio.to_thread` com buffer de disco nativo.
 * **Checklist:**
-  - [ ] Implementar `doxney_sys/transfer/strap_engine.py`
+  - [ ] Implementar `doxcom_sys/transfer/strap_engine.py`
   - [ ] Validação dura do limite de 100 MB antes e durante o recebimento.
   - [ ] Mecanismo de descarte automático de arquivos que falharem no SHA-256.
 
@@ -95,10 +95,10 @@ Com base nas diretrizes do **ProDeNov** (Protocolo de Desenvolvimento Novíssimo
 ### 📌 FASE 4: Interface CLI & Integração ao Zeus
 * **Objetivo:** Expor os comandos na CLI do `main.py` de forma lazy, sem penalizar o boot do *SysUtils*.
 * **Plano A (Principal):** Registrar no `_lazy_map` do `SysUtilsLazyGroup`:
-  `'dox': 'doxney_sys.cli.cmd_doxney:cli'`
+  `'doxnet': 'doxcom_sys.cli.cmd_doxcom:cli'`
 * **Plano B (Contingência):** Agrupar dentro de `'share'`, caso queira centralizar transferências sob um comando já existente na lista do Zeus.
 * **Checklist:**
-  - [ ] Criar `doxney_sys/cli/cmd_doxney.py` com subcomandos: `node start`, `peers`, `send`, `status`.
+  - [ ] Criar `doxcom_sys/cli/cmd_doxcom.py` com subcomandos: `node start`, `peers`, `send`, `status`.
   - [ ] Atualizar `cli/main.py` com a chave do lazy map.
   - [ ] Teste com `python main.py dox --help`.
 
@@ -108,13 +108,13 @@ Com base nas diretrizes do **ProDeNov** (Protocolo de Desenvolvimento Novíssimo
 
 Abaixo estão os arquivos-base estruturados de acordo com o protocolo: comentários de caminho relativo, limites $\le 50\text{ KB}$, docstrings explicativos e auto-testes encapsulados.
 
-### 5.1. `doxney_sys/config.py`
+### 5.1. `doxcom_sys/config.py`
 
-### 5.2. `doxney_sys/transfer/strap_engine.py`
+### 5.2. `doxcom_sys/transfer/strap_engine.py`
 
-### 5.3. `doxney_sys/cli/cmd_doxney.py`
+### 5.3. `doxcom_sys/cli/cmd_doxcom.py`
 
 ## 6. Próximo Passo do Roteiro
 
-Com o **Blitzplan** traçado e validado pelas diretrizes do **ProDeNov**, o próximo passo é implementar a **Fase 1 (Discovery & Heartbeat UDP)** e registrar a rota `'dox': 'doxney_sys.cli.cmd_doxney:cli'` no dicionário `_lazy_map` do `cli/main.py`.
+Com o **Blitzplan** traçado e validado pelas diretrizes do **ProDeNov**, o próximo passo é implementar a **Fase 1 (Discovery & Heartbeat UDP)** e registrar a rota `'doxnet': 'doxcom_sys.cli.cmd_doxcom:cli'` no dicionário `_lazy_map` do `cli/main.py`.
 

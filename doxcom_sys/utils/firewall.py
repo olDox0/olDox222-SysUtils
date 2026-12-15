@@ -1,6 +1,6 @@
-# doxney_sys/utils/firewall.py
+# doxcom_sys/utils/firewall.py
 """
-Gerenciador de Firewall Multiplataforma para Doxney.
+Gerenciador de Firewall Multiplataforma para Doxcom.
 No Windows adiciona regras de entrada; no Linux/Termux aprova automaticamente.
 """
 import subprocess

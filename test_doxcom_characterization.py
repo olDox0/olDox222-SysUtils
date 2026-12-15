@@ -129,3 +129,23 @@ def test_c1_handshake_resolves_target():
         await asyncio.wait_for(c.handshake(), 8)
         assert c._server_ip == "127.0.0.1"
     _run(_with_server(go))
+
+
+# ── Shim doxney_sys (R) ─────────────────────────────────────────────────────
+def test_shim_doxney_is_same_module_object():
+    import warnings
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", DeprecationWarning)
+        import doxney_sys.transport.framing as old
+        import doxcom_sys.transport.framing as new
+        import doxney_sys.cli.cmd_doxney as old_cli
+        import doxcom_sys.cli.cmd_doxcom as new_cli
+    assert old is new and old.MsgType is new.MsgType     # sem enum duplicado
+    assert old_cli is new_cli
+
+
+# ── doctor não pode acusar a si mesmo (R) ───────────────────────────────────
+def test_doctor_hardcode_check_clean_on_repo():
+    from doxcom_sys.cli import cmd_ops
+    ok, msg = cmd_ops._check_hardcode()
+    assert ok, msg

@@ -1,4 +1,4 @@
-# doxney_sys/discovery/peers.py
+# doxcom_sys/discovery/peers.py
 """
 Gerenciamento de Peers locais, controle de TTL e resolução por Codinome.
 Mantém a tabela de nós ativos na sub-rede sem persistência de estado transitório.

@@ -1,4 +1,4 @@
-# doxney_sys/discovery/beacon.py
+# doxcom_sys/discovery/beacon.py
 """
 Motor de Descoberta UDP (Broadcast) com SO_REUSEADDR no Windows.
 Permite múltiplos processos escutando e transmitindo simultaneamente sem conflito 10048.

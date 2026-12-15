@@ -1,6 +1,6 @@
-# Sysutils_proj/doxcom_sys/cli/cmd_doxcom.py
+# doxcom_sys/cli/cmd_doxcom.py
 """
-Interface CLI Click para o subsistema Doxney.
+Interface CLI Click para o subsistema Doxcom.
 Resolução Soberana por Codinomes (apricot, blueberry, catoupole, etc.).
 """
 import asyncio
@@ -56,9 +56,9 @@ async def _resolve_target(target: str, timeout: float = 3.5) -> tuple[str, int]:
 
     raise ConnectionError(f"Nenhum nó ativo com codinome ou ID '{target}' respondeu após {timeout}s.")
 
-@click.group("doxnet", help="⚡ Doxney: Comunicação e Compartilhamento de Arquivos Local.")
+@click.group("doxnet", help="⚡ Doxcom: Comunicação e Compartilhamento de Arquivos Local.")
 def cli():
-    """Ponto de entrada do subsistema Doxney."""
+    """Ponto de entrada do subsistema Doxcom."""
     pass
 
 @cli.command("name", help="Exibe ou define o codinome permanente deste nó.")
@@ -84,7 +84,7 @@ def cmd_status():
     fw_ok = FirewallManager.check_rules()
     my_ip = get_local_ip()
 
-    click.secho("\n── [ DOXNEY SYSUTILS NODE ] ──", fg="cyan", bold=True)
+    click.secho("\n── [ DOXCOM SYSUTILS NODE ] ──", fg="cyan", bold=True)
     click.echo(f"  ■ Codinome Local         : {ident.codename.upper()}")
     click.echo(f"  ■ Node ID                : {ident.node_id}")
     click.echo(f"  ■ Meu IP Local           : {my_ip}")
@@ -122,7 +122,7 @@ def cmd_firewall():
     else:
         click.secho(f"✖ {msg}", fg="red")
 
-@cli.command("run", help="Inicia o nó Doxney em primeiro plano (Beacon + TCP Server).")
+@cli.command("run", help="Inicia o nó Doxcom em primeiro plano (Beacon + TCP Server).")
 @click.option("--name", "-n", "custom_name", help="Substitui o codinome temporariamente nesta execução.")
 def cmd_run(custom_name):
     """Mantém o nó vivo com seu codinome na sub-rede."""
@@ -132,7 +132,7 @@ def cmd_run(custom_name):
     from doxcom_sys.utils.elevation import IS_WINDOWS
 
     if IS_WINDOWS and not FirewallManager.check_rules():
-        click.secho("⚠ [AVISO] Portas do Doxney não estão registradas no Firewall do Windows!", fg="yellow", bold=True)
+        click.secho("⚠ [AVISO] Portas do Doxcom não estão registradas no Firewall do Windows!", fg="yellow", bold=True)
         if click.confirm("Deseja aplicar as regras de Firewall agora?", default=True):
             from doxcom_sys.utils.elevation import elevate, is_admin
             if not is_admin():
@@ -153,7 +153,7 @@ def cmd_run(custom_name):
         await server.start()
         await beacon.start()
 
-        click.secho(f"\n🚀 Nó Doxney ativo: [{ident.codename.upper()}] ({ident.node_id})", fg="green", bold=True)
+        click.secho(f"\n🚀 Nó Doxcom ativo: [{ident.codename.upper()}] ({ident.node_id})", fg="green", bold=True)
         click.secho(f"  ■ Meu IP de Conexão : {my_ip}", fg="cyan", bold=True)
         click.echo("  ■ UDP Discovery     : Porta 47880")
         click.echo("  ■ TCP Server        : Porta 47881")
@@ -249,6 +249,14 @@ def cmd_send(target, file_path):
             click.secho(f"✖ Falha na transmissão: {e}", fg="red")
 
     asyncio.run(_send())
+
+# F0-FORMAL T2/T3: doctor + provision (falha nunca derruba a CLI base)
+try:
+    from doxcom_sys.cli.cmd_ops import register_ops
+    register_ops(cli)
+except Exception as _ops_err:
+    print(f"[warn] ops indisponíveis: {_ops_err}", file=sys.stderr)
+
 
 if __name__ == "__main__":
     cli()

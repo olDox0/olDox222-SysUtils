@@ -1,4 +1,4 @@
-# doxney_sys/utils/elevation.py
+# doxcom_sys/utils/elevation.py
 """
 Utilitário de Elevação e Verificação de Privilégios Multiplataforma.
 Compatível com Windows UAC e Termux/Linux.
