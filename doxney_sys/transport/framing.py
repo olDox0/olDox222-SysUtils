@@ -18,6 +18,13 @@ class MsgType(IntEnum):
     FILE_CHUNK = 6
     FILE_END = 7
     ERROR = 99
+    
+    # ── ORN_RELAY (10-14) ────────────────────────────────────────────────
+    ORN_HELLO = 10          # Handshake inicial (cliente → host)
+    ORN_HELLO_ACK = 11      # Confirmação do host (host → cliente)
+    ORN_INFER_REQ = 12      # Requisição de inferência (cliente → host)
+    ORN_INFER_RESP = 13     # Resposta de inferência (host → cliente)
+    ORN_INFER_ERR = 14      # Erro de inferência (host → cliente)
 
 # 4B magic + 2B tipo + 4B meta_len + 4B binary_len = 14 bytes
 HEADER_STRUCT = "!4sHII"

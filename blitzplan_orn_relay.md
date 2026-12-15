@@ -222,3 +222,121 @@ Streaming · auth além do SHA · retry/auto-start · transferência de arquivos
 
 multi-host/balanceamento · ORN instalado no Amaranth.
 
+
+---
+
+# 📜 BLITZPLAN — ORN_RELAY v2 (Replan pós-diagnóstico)
+**Data:** 2026-12-15 | **Protocolo:** ProDeNov 1.2.1 | **Status:** REPLAN APROVADO-PENDENTE
+
+---
+
+## 0. ESTADO ATUAL (evidência, não memória)
+
+### [ORN] Bluebaby — dono da inferência
+| Item | Estado | Evidência |
+|---|---|---|
+| `orn.dll` | ✅ restaurado | patch_orn_relay_direct [1] |
+| Bridge `scripts/orn_panel_bridge.py` | ✅ commitado (Alfa 614) + funcional | `r.txt` = texto real Qwen via `--direct` |
+| Modelo ativo | ✅ `qwen2.5-coder-q2k` | `orn models use` |
+| Telemetry stubs (forensic/profiler) | ✅ restaurados na numpyless (Alfa 614) | `forensic OK` |
+| **orn-server (8371)** | 🔴 **INSTÁVEL** — morre na 1ª inferência (native AV / llama-cpp silent death) | `WinError 10054` + `SERVER_OFFLINE` |
+| Caminho estável de inferência | ✅ **bridge `--direct`** (NativeLLMBridge in-process, subprocess isolado) | r.txt com texto |
+
+### [SYSUTILS] doxcom/relay — transporte
+| Item | Estado | Evidência |
+|---|---|---|
+| F0 discovery/firewall/SHA | ✅ verde | handshake SHA OK cruzado; loopback PING→PONG |
+| MsgTypes ORN 10-14 (doxcom + doxney framing) | ✅ | test_orn_protocol 4/4 |
+| Handler `ORN_INFER_REQ` | 🔴 **ainda TCP 8371** (patch relay-direct abortou antes: bridge ausente na época) | log `[SERVER_OFFLINE] orn-server (8371)` |
+| `doxcom_sys/config.py` storage home-based | 🟡 **NÃO aplicado** (F0(a) pendente) | foundation check: `BASE_DIR = os.getcwd()` |
+| Cliente `OrnClient` + `test_orn_communication.py` | ✅ commitados e puxados no Amaranth | handshake OK nas duas pontas |
+
+### Conclusão de arquitetura (mantida e reforçada)
+**O relay NUNCA consulta o orn-server.** Consulta `bridge --direct` via subprocess
+(crash-isolado). orn-server vira debt D11 (blitz separado, core ORN).
+
+---
+
+## 1. REGRAS DE SESSÃO (anti-confusão de cwd — causa de 80% dos erros até aqui)
+1. Todo bloco de comandos começa com `cd /d` explícito do repo dono.
+2. Scripts de patch vivem e rodam **no repo que eles operam** (SYS→SYS, ORN→ORN).
+3. Nenhum comando ORN roda no terminal SYSUTILS e vice-versa.
+4. Antes de rodar patch: `git status --short` + `git branch --show-current` no repo alvo.
+
+---
+
+## 2. TRILHA [SYSUTILS] — S1→S4 (caminho crítico)
+
+### S1 — F0(a) storage home-based (hardening, independente)
+- Patch `doxcom_sys/config.py`: `BASE_DIR = DOXCOM_HOME ou ~/.doxoade/doxcom`
+- `.gitignore`: `+ dox_storage/`; `git rm -r --cached dox_storage` (se tracked)
+- Pin de codinomes: `sysutils doxnet name bluebaby` (Bluebaby) / `name amaranth` (Amaranth)
+- **DoD:** `doxnet status` mostra `Pasta de Recebidos: C:\Users\<u>\.doxoade\doxcom\received`;
+  identity idêntica rodando de 2 cwds diferentes.
+
+### S2 — Handler relay-direct (O BLOQUEIO ATUAL)
+- Re-rodar `patch_orn_relay_direct.py` **agora válido**: precheck [2] passa
+  (bridge existe + orn.dll restaurado) → reescreve `handle_orn_infer_req`
+  para spawn `bridge --direct` (CREATE_NO_WINDOW, to_thread-free, asyncio subprocess)
+- **DoD:** `[2] bridge --direct em ~1-3s` com texto real; `[3] handler reescrito`; py_compile OK.
+
+### S3 — Loopback Bluebaby→Bluebaby
+- `start sysutils doxnet run --name bluebaby` + `python test_orn_communication.py bluebaby`
+- **DoD:** 5/5 `✓ Resposta recebida`, log do nó com `[ORN] RESP ... chars em ~1-3s`,
+  **orn-server desligado** (prova de independência).
+
+### S4 — LAN Amaranth→Bluebaby
+- Amaranth: `git pull` (cliente já está lá; handler é host-side, mas puxa S1/S2 p/ histórico)
+- **DoD:** 5/5 no Amaranth; latência ≤ 5s; SHA_OK; zero janelas console.
+
+### S5 — Commit SYS
+- `doxoade save --alfa --apply` no Sysutils_proj após S3 verde.
+
+---
+
+## 3. TRILHA [ORN] — O1→O3 (paralela, não bloqueia S)
+
+### O1 — Debt D11 formalizada
+- `orn-server` instável (native AV + llama-cpp silent death) → blitz separado futuro.
+- Relay e painel NÃO dependem dele. Documentar em `blitzplan_orn_relay.md` §5.
+
+### O2 — Contrato de host (já existe, só validar)
+- `~/.doxoade/orn_panel.json` com `python/bridge/workdir/direct=true` no Bluebaby.
+- **DoD:** `type %USERPROFILE%\.doxoade\orn_panel.json` mostra os 4 campos.
+
+### O3 — Qualidade de resposta (blitz separado, pós-relay)
+- Repetição degenerada do Qwen 0.5B cru → repeat_penalty/ChatML tuning.
+- Fora do escopo orn_relay; registrado como D13.
+
+---
+
+## 4. TRILHA [DOXLY/painel] — D1→D2 (só após S4 verde = F3)
+
+### D1 — CLI cliente `sysutils doxnet orn-ask`  [SYSUTILS]
+- Subcomando em `cmd_doxney.py`: `--target --req --resp --tokens`
+  (pré-check SHA via beacon meta; exit codes mapeados; resp file = contrato do painel)
+- **DoD:** `sysutils doxnet orn-ask bluebaby --req r.txt --resp o.txt --tokens 32` → texto real.
+
+### D2 — Painel `14_orn_ai_panel.lua` modo relay  [DOXOADE]
+- Contrato ganha `"mode": "relay"`, `"host_codename": "bluebaby"`
+- OrnTransport relay: shim .cmd → `sysutils doxnet orn-ask` → poll resp
+- Chip de estado (host + 🟢/🔴) + comando `doxoade:orn-rearm` (política informa-e-para)
+- Harness Lua: stubs relay (28+ checks)
+- **DoD:** Alt+I no Amaranth → resposta real do Bluebaby; peer morto → 1 ❌ nomeado + stopped.
+
+---
+
+## 5. DÍVIDAS REGISTRADAS
+| ID | Descrição | Bloqueia relay? |
+|---|---|---|
+| D11 | orn-server morre na 1ª inferência (native AV / llama-cpp) | ❌ (relay usa bridge) |
+| D12 | orn.dll renomeado .disabled em algum momento — restaurado | ✅ resolvido |
+| D13 | Qualidade Qwen 0.5B cru (repetição degenerada) | ❌ |
+| D7  | Fallback PTY auto-spawn (UX guard V3 pendente no 19b) | ❌ |
+
+## 6. ORDEM DE EXECUÇÃO
+S1 → S2 → S3 → S5 → S4 → D1 → D2   (O1/O2/O3 correm em paralelo)
+
+## 7. PRÓXIMO PASSO IMEDIATO
+Executar **S1** (patch config.py + pins de codinome). Um bloco de comandos,
+um repo, um DoD verificável.

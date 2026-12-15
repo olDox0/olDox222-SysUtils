@@ -8,6 +8,7 @@ import hashlib
 from pathlib import Path
 from doxcom_sys.config import DEFAULT_DATA_PORT, MAX_FILE_SIZE_BYTES, RECEIVED_DIR, TEMP_DIR, ensure_storage
 from doxcom_sys.transport.framing import FramingProtocol, MsgType
+from doxcom_sys.transport.orn_server_handler import OrnServerHandler
 
 class NodeServer:
     def __init__(self, host: str = "0.0.0.0", port: int = DEFAULT_DATA_PORT):
@@ -15,6 +16,7 @@ class NodeServer:
         self.port = port
         self.server = None
         self._transfers = {}  # file_id: {path, hasher, expected_size, expected_hash, received}
+        self._orn_handler = OrnServerHandler()  # Handler ORN_* (F1)
         ensure_storage()
 
     async def handle_client(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter):
@@ -94,6 +96,14 @@ class NodeServer:
                             print(f"\n✖ [CORROMPIDO] Falha de SHA-256 no arquivo {t['final_name']}!")
                             writer.write(FramingProtocol.encode_frame(MsgType.ERROR, {"error": "Falha na verificação de integridade"}))
                         await writer.drain()
+
+                # ── 6. ORN_RELAY HANDSHAKE (F1) ──────────────────────────
+                elif msg_type == MsgType.ORN_HELLO:
+                    await self._orn_handler.handle_orn_hello(meta, writer)
+
+                # ── 7. ORN_RELAY INFERÊNCIA (F2) ─────────────────────────
+                elif msg_type == MsgType.ORN_INFER_REQ:
+                    await self._orn_handler.handle_orn_infer_req(meta, writer)
 
         except (asyncio.IncompleteReadError, ConnectionResetError):
             pass

@@ -15,8 +15,10 @@ DEFAULT_DISCOVERY_PORT = 47880  # UDP Broadcast
 DEFAULT_DATA_PORT = 47881       # TCP Control/Data
 
 # Estrutura de Diretórios
-BASE_DIR = Path(os.getcwd())
-STORAGE_DIR = BASE_DIR / "dox_storage"
+# F0(a): storage home-based (cwd-independent, nunca em git)
+BASE_DIR = Path(os.environ.get("DOXCOM_HOME")
+                or (Path.home() / ".doxoade" / "doxcom"))
+STORAGE_DIR = BASE_DIR
 RECEIVED_DIR = STORAGE_DIR / "received"
 TEMP_DIR = STORAGE_DIR / "in_flight"
 
