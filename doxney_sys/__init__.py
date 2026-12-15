@@ -4,7 +4,7 @@
 
 Todo `import doxney_sys.X` resolve para o MESMO objeto de módulo `doxcom_sys.X`
 (sem cópia, sem enum duplicado). `cmd_doxney` -> `cmd_doxcom`.
-Remoção prevista após 1 ciclo de uso. Rollback do rename: git tag pre-rename-doxcom.
+Remoção prevista após 1 ciclo de uso. Rollback do rename: commit base a0fbbed (branch rename/doxcom parte dele).
 """
 import importlib
 import importlib.abc

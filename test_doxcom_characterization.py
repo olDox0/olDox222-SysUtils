@@ -16,14 +16,8 @@ from pathlib import Path
 
 import pytest
 
-REPO = Path(__file__).resolve().parent
-_TMP = tempfile.mkdtemp(prefix="doxcom_t0_")
-os.environ["DOXCOM_HOME"] = os.path.join(_TMP, "home")
-os.environ["DOXCOM_DATA_PORT"] = "47991"
-os.environ["DOXCOM_DISCOVERY_PORT"] = "47990"
-os.environ["HOME"] = _TMP          # contrato orn_panel.json inexistente de propósito
-os.environ["USERPROFILE"] = _TMP
-sys.path.insert(0, str(REPO))
+import _doxcom_testenv  # noqa: F401  (isola HOME/DOXCOM_HOME/portas ANTES de importar doxcom_sys)
+REPO = _doxcom_testenv.REPO
 
 from doxcom_sys.config import DEFAULT_DATA_PORT                       # noqa: E402
 from doxcom_sys.core.identity import NodeIdentity                      # noqa: E402
@@ -120,8 +114,7 @@ def test_loopback_infer_without_contract_is_named_error():
     _run(_with_server(go))
 
 
-# ── Bugs conhecidos (C1) — xfail strict: viram falha quando corrigidos ──────
-@pytest.mark.xfail(strict=True, reason="C1: handshake não resolve o alvo (_server_ip fica None)")
+# ── C1 (corrigido): handshake resolve o alvo e grava _server_ip ─────────────
 def test_c1_handshake_resolves_target():
     async def go():
         ident = NodeIdentity.load_or_create()
