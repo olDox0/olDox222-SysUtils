@@ -179,3 +179,26 @@ def test_contract_with_dead_paths_is_server_offline():
         assert ei.value.code == "SERVER_OFFLINE"
     finally:
         cp.unlink(missing_ok=True)
+
+
+# ── F4: falhas de rede nomeadas ─────────────────────────────────────────────
+def test_peer_gone_when_nothing_listens():
+    async def go():
+        with pytest.raises(OrnClientError) as ei:
+            await OrnClient("127.0.0.1").handshake()
+        assert ei.value.code == "PEER_GONE"
+    _run(go())
+
+
+def test_connect_timeout_is_named_with_firewall_hint(monkeypatch):
+    from doxcom_sys.transfer import orn_client
+
+    async def never(*a, **k):
+        await asyncio.sleep(30)
+    monkeypatch.setattr(orn_client.asyncio, "open_connection", never)
+
+    async def go():
+        with pytest.raises(OrnClientError) as ei:
+            await OrnClient("127.0.0.1", connect_timeout=0.3).handshake()
+        assert ei.value.code == "TIMEOUT" and "firewall" in ei.value.message.lower()
+    _run(go())

@@ -42,10 +42,11 @@ class OrnClient:
 
     def __init__(self, target_codename: str, timeout: float = 120.0,
                  host_ip: Optional[str] = None, port: Optional[int] = None,
-                 discovery_timeout: float = 5.0):
+                 discovery_timeout: float = 5.0, connect_timeout: float = 10.0):
         self.target = target_codename
         self.timeout = timeout
         self.discovery_timeout = discovery_timeout
+        self.connect_timeout = connect_timeout
         self.identity = NodeIdentity.load_or_create()
         self._pinned_ip = host_ip
         self._pinned_port = port
@@ -85,6 +86,22 @@ class OrnClient:
         self._server_ip, self._server_port = ip, port
         return ip, port
 
+    async def _connect(self):
+        """open_connection com erros nomeados: PEER_GONE (recusado/inalcançável) | TIMEOUT (firewall?)."""
+        where = f"{self._server_ip}:{self._server_port}"
+        try:
+            return await asyncio.wait_for(
+                asyncio.open_connection(self._server_ip, self._server_port),
+                timeout=self.connect_timeout)
+        except asyncio.TimeoutError:
+            raise OrnClientError(
+                "TIMEOUT", f"sem conexão com {where} em {self.connect_timeout:g}s "
+                           f"(firewall bloqueando a porta? rode: sysutils doxnet doctor)")
+        except OSError as e:
+            raise OrnClientError(
+                "PEER_GONE", f"{where} não aceitou conexão ({type(e).__name__}); "
+                             f"o nó está rodando? (sysutils doxnet run)")
+
     def _local_sha(self) -> str:
         from doxcom_sys.utils import paths as _paths
         try:
@@ -98,7 +115,7 @@ class OrnClient:
         if self._server_ip is None:
             await self._resolve_target()
 
-        reader, writer = await asyncio.open_connection(self._server_ip, self._server_port)
+        reader, writer = await self._connect()
         try:
             # O campo do protocolo chama-se "sha256" por compatibilidade; o valor é o commit id.
             hello_meta = {
@@ -138,7 +155,7 @@ class OrnClient:
         if not self._connected:
             await self.handshake()
 
-        reader, writer = await asyncio.open_connection(self._server_ip, self._server_port)
+        reader, writer = await self._connect()
         try:
             req_id = str(uuid.uuid4())[:8]
             req_meta = {

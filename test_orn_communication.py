@@ -17,12 +17,12 @@ def compute_payload_sha(payload: str) -> str:
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
-async def test_roundtrip_integrity(target: str, test_prompts: list[str]):
+async def test_roundtrip_integrity(target: str, test_prompts: list[str], host_ip: str | None = None):
     """Testa round-trip: envia prompt, recebe resposta, valida SHA."""
     print(f"\n[TESTE] Round-trip integrity → {target}")
     print("=" * 64)
     
-    client = OrnClient(target, timeout=120.0)
+    client = OrnClient(target, timeout=120.0, host_ip=host_ip)
     
     # Handshake
     print("[1] Handshake SHA...")
@@ -80,11 +80,13 @@ async def test_roundtrip_integrity(target: str, test_prompts: list[str]):
 
 async def main():
     if len(sys.argv) < 2:
-        print("Uso: python test_orn_communication.py <target_codename>")
-        print("Ex:  python test_orn_communication.py bluebaby")
+        print("Uso: python test_orn_communication.py <target_codename> [host_ip]")
+        print("Ex:  python test_orn_communication.py bluebaby            (discovery)")
+        print("     python test_orn_communication.py bluebaby 100.x.y.z    (IP fixo, ex. Tailscale)")
         return 1
     
     target = sys.argv[1].lower()
+    host_ip = sys.argv[2] if len(sys.argv) > 2 else None
     
     # Prompts de teste (variados para validar integridade)
     test_prompts = [
@@ -95,7 +97,7 @@ async def main():
         "Liste 3 vantagens do uso de type hints em Python.",
     ]
     
-    ok = await test_roundtrip_integrity(target, test_prompts)
+    ok = await test_roundtrip_integrity(target, test_prompts, host_ip)
     return 0 if ok else 1
 
 
