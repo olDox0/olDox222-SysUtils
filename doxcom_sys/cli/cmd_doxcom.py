@@ -97,13 +97,37 @@ def cmd_status():
     click.secho("  ■ Status                 : Operacional\n", fg="green")
 
 @cli.command("firewall", help="Configura portas no Firewall do Windows (Elevado).")
-def cmd_firewall():
+@click.option("--migrate", is_flag=True,
+              help="Migra regras antigas DoxneyNet_* para DoxcomNet_* (mostra o plano; DRY-RUN por padrão).")
+@click.option("--apply", "do_apply", is_flag=True,
+              help="Com --migrate: executa de fato (exige Administrador).")
+def cmd_firewall(migrate, do_apply):
     """Configura regras de tráfego de entrada."""
     from doxcom_sys.utils.elevation import is_admin, elevate, IS_WINDOWS
-    from doxcom_sys.utils.firewall import FirewallManager
+    from doxcom_sys.utils.firewall import FirewallManager, rollback_plan
 
     if not IS_WINDOWS:
         click.secho("Termux/Linux: Portas locais não necessitam de configuração no Firewall.", fg="green")
+        return
+
+    if migrate:
+        if do_apply and not is_admin():
+            click.secho("[!] Solicitando permissão de Administrador (UAC)...", fg="yellow")
+            try:
+                elevate(["doxnet", "firewall", "--migrate", "--apply"])
+            except Exception as e:
+                click.secho(f"✖ Erro na elevação: {e}", fg="red")
+            return
+        ok, msg, plan = FirewallManager.migrate_legacy(dry_run=not do_apply)
+        click.secho(f"{'✔' if ok else '✖'} {msg}", fg="green" if ok else "red", bold=True)
+        for cmd in plan:
+            click.echo(f"  $ {cmd}")
+        if plan:
+            click.echo("  Rollback (se precisar voltar):")
+            for cmd in rollback_plan():
+                click.echo(f"  $ {cmd}")
+            if not do_apply:
+                click.echo("  Para executar: sysutils doxnet firewall --migrate --apply")
         return
 
     if not is_admin():
