@@ -50,9 +50,64 @@ class OrnServerHandler:
         if not sha_ok:
             print(f"[ORN] SHA drift detectado: local={local_sha[:16]}... remoto={remote_sha[:16]}...")
     
+    # ── F2-relay: relay consultante via bridge --direct (crash-isolado) ─────
+    def _load_contract(self):
+        import json as _j, os as _os
+        from pathlib import Path as _P
+        p = _P(_os.environ.get("USERPROFILE") or _os.environ.get("HOME") or ".") / ".doxoade" / "orn_panel.json"
+        try:
+            return _j.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            return None
+
+    @staticmethod
+    def _cleanup(*paths):
+        for p in paths:
+            try:
+                p.unlink(missing_ok=True)
+            except Exception:
+                pass
+
+    async def _bridge_query(self, prompt, max_tokens, timeout_s, req_id):
+        """Spawn bridge --direct em subprocess isolado (segfault morre lá, não aqui).
+        Retorna (text, None, None) ou (None, code, msg)."""
+        import asyncio as _aio, os as _os, subprocess as _sp, uuid as _uu
+        from pathlib import Path as _P
+        cfg = self._load_contract()
+        if not cfg or not cfg.get("python") or not cfg.get("bridge"):
+            return None, "SERVER_OFFLINE", "contrato orn_panel.json ausente/incompleto"
+        ipc = _P(_os.environ.get("USERPROFILE") or _os.environ.get("HOME") or ".") / ".doxoade" / "orn_relay"
+        ipc.mkdir(parents=True, exist_ok=True)
+        tag = f"{req_id}_{_uu.uuid4().hex[:8]}"
+        req_f, resp_f = ipc / f"req_{tag}.txt", ipc / f"resp_{tag}.txt"
+        req_f.write_text(prompt, encoding="utf-8")
+        if resp_f.exists():
+            resp_f.unlink()
+        flags = getattr(_sp, "CREATE_NO_WINDOW", 0) if _os.name == "nt" else 0
+        proc = await _aio.create_subprocess_exec(
+            cfg["python"], cfg["bridge"],
+            "--req", str(req_f), "--resp", str(resp_f),
+            "--tokens", str(int(max_tokens)), "--direct",
+            cwd=cfg.get("workdir") or None,
+            stdout=_aio.subprocess.DEVNULL, stderr=_aio.subprocess.DEVNULL,
+            creationflags=flags)
+        try:
+            await _aio.wait_for(proc.wait(), timeout=timeout_s)
+        except _aio.TimeoutError:
+            proc.kill()
+            await proc.wait()
+            self._cleanup(req_f, resp_f)
+            return None, "TIMEOUT", f"bridge --direct excedeu {timeout_s}s"
+        text = resp_f.read_text(encoding="utf-8", errors="replace") if resp_f.exists() else ""
+        self._cleanup(req_f, resp_f)
+        if not text:
+            return None, "INFER_CRASH", f"bridge morreu sem resposta (rc={proc.returncode})"
+        if text.startswith("ERROR:"):
+            return None, "SERVER_ERROR", text[6:].strip()[:200]
+        return text, None, None
+
     async def handle_orn_infer_req(self, meta: dict, writer: asyncio.StreamWriter) -> None:
-        """Processa ORN_INFER_REQ — TCP direto para orn-server (127.0.0.1:8371)."""
-        import json as _json, socket as _socket
+        """Processa ORN_INFER_REQ — relay consultante via bridge --direct."""
         req_id = meta.get("req_id", "unknown")
         prompt = meta.get("prompt", "")
         max_tokens = meta.get("max_tokens", 256)
@@ -60,94 +115,24 @@ class OrnServerHandler:
         print(f"[ORN] REQ {req_id}: prompt={len(prompt)} chars, max_tokens={max_tokens}")
         t0 = time.time()
         try:
-            payload = _json.dumps({"prompt": prompt, "max_tokens": max_tokens}).encode("utf-8") + b"\n"
-            resp = await asyncio.to_thread(self._tcp_query, payload, timeout_s)
+            text, code, msg = await self._bridge_query(prompt, max_tokens, timeout_s, req_id)
             elapsed = time.time() - t0
-            if resp is None:
-                err_meta = {"req_id": req_id, "code": "SERVER_OFFLINE",
-                            "msg": "orn-server (8371) não respondeu"}
-                frame = FramingProtocol.encode_frame(MsgType.ORN_INFER_ERR, err_meta)
-            elif isinstance(resp, dict) and resp.get("error"):
-                err_meta = {"req_id": req_id, "code": "SERVER_ERROR",
-                            "msg": str(resp["error"])[:200]}
-                frame = FramingProtocol.encode_frame(MsgType.ORN_INFER_ERR, err_meta)
+            if text is not None:
+                frame = FramingProtocol.encode_frame(MsgType.ORN_INFER_RESP, {
+                    "req_id": req_id, "text": text,
+                    "elapsed_s": round(elapsed, 3), "tokens": 0})
+                print(f"[ORN] RESP {req_id}: {len(text)} chars em {elapsed:.2f}s")
             else:
-                text = ""
-                if isinstance(resp, dict):
-                    text = resp.get("output") or resp.get("text") or ""
-                else:
-                    text = str(resp)
-                if not text:
-                    err_meta = {"req_id": req_id, "code": "EMPTY_RESPONSE",
-                                "msg": "orn-server retornou resposta vazia"}
-                    frame = FramingProtocol.encode_frame(MsgType.ORN_INFER_ERR, err_meta)
-                else:
-                    resp_meta = {"req_id": req_id, "text": text,
-                                 "elapsed_s": round(elapsed, 3),
-                                 "tokens": resp.get("usage", {}).get("completion_tokens", 0)
-                                            if isinstance(resp, dict) else 0}
-                    frame = FramingProtocol.encode_frame(MsgType.ORN_INFER_RESP, resp_meta)
-                    print(f"[ORN] RESP {req_id}: {len(text)} chars em {elapsed:.2f}s")
+                frame = FramingProtocol.encode_frame(MsgType.ORN_INFER_ERR, {
+                    "req_id": req_id, "code": code, "msg": msg})
+                print(f"[ORN] ERR {req_id} [{code}] após {elapsed:.2f}s: {msg}")
             writer.write(frame)
             await writer.drain()
         except Exception as e:
             elapsed = time.time() - t0
-            err_meta = {"req_id": req_id, "code": "HANDLER_ERROR",
-                        "msg": f"{type(e).__name__}: {e}"[:200]}
-            frame = FramingProtocol.encode_frame(MsgType.ORN_INFER_ERR, err_meta)
+            frame = FramingProtocol.encode_frame(MsgType.ORN_INFER_ERR, {
+                "req_id": req_id, "code": "HANDLER_ERROR",
+                "msg": f"{type(e).__name__}: {e}"[:200]})
             writer.write(frame)
             await writer.drain()
             print(f"[ORN] ERR {req_id} após {elapsed:.2f}s: {e}")
-
-    def _tcp_query(self, payload: bytes, timeout_s: float):
-        """Cliente TCP mínimo para orn-server (reimplementa server_client._raw_query)."""
-        import socket, json  # imports locais — método roda em thread separada
-        HOST, PORT = "127.0.0.1", 8371
-        try:
-            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-                s.settimeout(timeout_s)
-                s.connect((HOST, PORT))
-                s.sendall(payload)
-                s.shutdown(socket.SHUT_WR)
-                chunks = []
-                while True:
-                    chunk = s.recv(65536)
-                    if not chunk:
-                        break
-                    chunks.append(chunk)
-                raw = b"".join(chunks)
-                if not raw:
-                    return None
-                return json.loads(raw.decode("utf-8", errors="replace"))
-        except socket.timeout:
-            raise TimeoutError(f"orn-server timeout após {timeout_s}s")
-        except ConnectionRefusedError:
-            return None
-        except Exception:
-            raise
-    def _tcp_query(self, payload: bytes, timeout_s: float) -> dict | None:
-        """Cliente TCP mínimo para orn-server (reimplementa server_client._raw_query)."""
-        HOST, PORT = "127.0.0.1", 8371
-        try:
-            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-                s.settimeout(timeout_s)
-                s.connect((HOST, PORT))
-                s.sendall(payload)
-                s.shutdown(socket.SHUT_WR)
-                chunks = []
-                while True:
-                    chunk = s.recv(65536)
-                    if not chunk:
-                        break
-                    chunks.append(chunk)
-                raw = b"".join(chunks)
-                if not raw:
-                    return None
-                import json as _j
-                return _j.loads(raw.decode("utf-8", errors="replace"))
-        except socket.timeout:
-            raise TimeoutError(f"orn-server timeout após {timeout_s}s")
-        except ConnectionRefusedError:
-            return None
-        except Exception:
-            raise
