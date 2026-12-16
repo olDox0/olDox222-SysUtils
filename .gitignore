@@ -27,7 +27,6 @@ Exemplo/
 tmp/
 .dox_agent_workspace/
 .dox_lab/
-tests/
 regression_tests/canon/
 recovery_zone/
 Canone_Test/
