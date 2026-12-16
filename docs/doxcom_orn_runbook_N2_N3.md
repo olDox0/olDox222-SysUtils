@@ -8,12 +8,26 @@ Regra de sessão (blitzplan v2 §1): cada bloco começa com `cd /d` do repo dono
 
 ## 0. Os dois PCs (Amaranth e Bluebaby)
 
+**Os dois nós precisam estar no MESMO commit**: o handshake compara o commit do repo e responde `SHA_DRIFT` se diferir. Enquanto o PR do `orn-ask` não for mergeado, use a branch `feat/orn-ask` nos dois; depois do merge, `main` nos dois.
+
     cd /d <repo SysUtils>
-    git fetch origin && git checkout rename/doxcom && git pull
-    python -m cli.main doxnet provision --name <amaranth|bluebaby>
-    python -m cli.main doxnet firewall --migrate            (dry-run: mostra o plano)
-    python -m cli.main doxnet firewall --migrate --apply    (só se o plano fizer sentido; pede UAC)
-    python -m cli.main doxnet doctor                        (esperado: "nó saudável")
+    git fetch origin && git checkout feat/orn-ask && git pull
+    git rev-parse --short HEAD              (anote: tem que ser igual nos dois PCs)
+
+**Shim `sysutils.cmd`** (use-o em todos os comandos abaixo e no painel). NÃO use `python -m cli.main`: o bloco `__main__` do `cli/main.py` roda um auto-teste a cada chamada, apaga o `PORT_MANIFEST` e cria/remove `test_syntax_check.py` no diretório atual. Crie `C:\Tools\sysutils.cmd` (e ponha `C:\Tools` no PATH, ou chame pelo caminho completo):
+
+    @echo off
+    cd /d "<repo SysUtils>"
+    "<repo SysUtils>\venv\Scripts\python.exe" -c "from cli.main import main; main()" %*
+
+(Ajuste o caminho do python se o venv do repo tiver outro nome.) Depois:
+
+    sysutils doxnet provision --name <amaranth|bluebaby>
+    sysutils doxnet firewall --migrate            (dry-run: mostra o plano)
+    sysutils doxnet firewall --migrate --apply    (só se o plano fizer sentido; pede UAC)
+    sysutils doxnet doctor                        (esperado: "nó saudável")
+
+Checagem rápida de que o código certo está ativo: `sysutils doxnet --help` deve listar `provision`, `doctor` e `orn-ask`.
 
 ## 1. Bluebaby — host ORN
 
@@ -32,7 +46,7 @@ Contrato `%USERPROFILE%\.doxoade\orn_panel.json` com `python`, `bridge`, `workdi
 Subir o nó:
 
     cd /d <repo SysUtils>
-    python -m cli.main doxnet run --name bluebaby
+    sysutils doxnet run --name bluebaby
 
 ## 2. N2 — loopback com ORN real (no Bluebaby, orn-server DESLIGADO)
 
@@ -54,7 +68,7 @@ DoD: 5/5; latência ≤ 5s; sem janela de console.
 ## 3b. D1 — `orn-ask` (o que o painel Doxly chama)
 
     echo Explique recursao em 1 frase > %TEMP%\r.txt
-    python -m cli.main doxnet orn-ask bluebaby --host-ip <IP> --req %TEMP%\r.txt --resp %TEMP%\o.txt --tokens 32
+    sysutils doxnet orn-ask bluebaby --host-ip <IP> --req %TEMP%\r.txt --resp %TEMP%\o.txt --tokens 32
     type %TEMP%\o.txt
 
 Sucesso: exit 0 e texto no `--resp`. Erro: arquivo com `ERROR: <CODE>: <msg>` e exit 2 (SHA) · 3 (peer/discovery) · 4 (timeout) · 5 (quota) · 6 (servidor/bridge) · 7 (protocolo).
@@ -63,18 +77,14 @@ Sucesso: exit 0 e texto no `--resp`. Erro: arquivo com `ERROR: <CODE>: <msg>` e 
 
 O painel vive no repo Doxoade (branch `feat/doxly-orn-relay-panel`). No Amaranth NÃO há ORN: o painel chama `orn-ask`, que fala com o Bluebaby.
 
-1. Shim `C:\Tools\sysutils.cmd` (o painel chama `"<shim>" doxnet orn-ask ...`):
-
-       @echo off
-       cd /d <repo SysUtils>
-       python -m cli.main %*
+1. Use o mesmo shim `C:\Tools\sysutils.cmd` da seção 0 (o painel chama `"<shim>" doxnet orn-ask ...`).
 
 2. Contrato `%USERPROFILE%\.doxoade\orn_panel.json` no Amaranth (barras duplas no JSON):
 
        {"mode":"relay","host_codename":"bluebaby","host_ip":"<IP Tailscale do Bluebaby>","sysutils":"C:\\Tools\\sysutils.cmd"}
 
    `host_ip` é opcional (sem ele usa discovery por broadcast, que não atravessa Tailscale). `workdir` é opcional.
-3. `python -m cli.main doxnet provision` (cria `~/.doxoade/orn_panel`, onde o painel grava o pedido).
+3. `sysutils doxnet provision` (cria `~/.doxoade/orn_panel`, onde o painel grava o pedido).
 4. No Lite XL: Alt+I → pergunta → Enter. Cabeçalho mostra `relay→bluebaby`; após uma resposta, `ON`.
 5. Erro: aparece `❌ CODIGO: mensagem`, o cabeçalho vira `PARADO (CODIGO)` e **não há retry**. Corrija a causa e rode o comando `doxoade:orn-rearm` (paleta).
 
@@ -93,4 +103,4 @@ No Bluebaby o nó precisa estar rodando (`doxnet run --name bluebaby`) e com o c
 
 ## Rollback
 
-Base antes do rename: commit `a0fbbed`. Firewall: `doxnet firewall --migrate` imprime os comandos de volta.
+Base antes do rename: commit `a0fbbed` (tag local `pre-rename-doxcom`; o rename já está na `main` pelo PR #2). Firewall: `doxnet firewall --migrate` imprime os comandos de volta.
