@@ -11,7 +11,6 @@ import hashlib
 import json
 import sys
 import textwrap
-
 import pytest
 
 import _doxcom_testenv

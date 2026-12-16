@@ -8,7 +8,6 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 from doxcom_sys.utils import firewall as fw  # noqa: E402
 from doxcom_sys.utils.firewall import FirewallManager, build_migration_plan, rollback_plan  # noqa: E402
 

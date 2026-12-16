@@ -13,7 +13,6 @@ import re
 import sys
 import tempfile
 from pathlib import Path
-
 import pytest
 
 import _doxcom_testenv  # noqa: F401  (isola HOME/DOXCOM_HOME/portas ANTES de importar doxcom_sys)

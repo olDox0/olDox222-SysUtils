@@ -7,7 +7,6 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-
 import _doxcom_testenv  # noqa: F401
 from doxcom_sys.config import DEFAULT_DATA_PORT
 from doxcom_sys.core.sha_handshake import verify_sha_match
