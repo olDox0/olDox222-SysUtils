@@ -100,6 +100,7 @@ def provision(custom_name):
     from doxcom_sys.config import ensure_storage
     ensure_storage()
     paths.relay_ipc_dir().mkdir(parents=True, exist_ok=True)
+    paths.panel_ipc_dir().mkdir(parents=True, exist_ok=True)   # painel Doxly (modo relay)
     click.secho(f"  ✔ storage: {paths.storage_dir()}", fg="green")
 
     from doxcom_sys.core.identity import NodeIdentity

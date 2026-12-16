@@ -136,3 +136,13 @@ def test_exit_code_table_is_complete():
 
 def test_orn_ask_registered_in_cli():
     assert "orn-ask" in cli.commands
+
+
+def test_provision_creates_panel_ipc_dir():
+    """O painel Doxly grava o req em ~/.doxoade/orn_panel; sem a pasta daria IPC_FAIL."""
+    d = paths.panel_ipc_dir()
+    if d.exists():
+        d.rmdir()
+    res = CliRunner().invoke(cli, ["provision"])
+    assert res.exit_code == 0, res.output
+    assert d.is_dir()

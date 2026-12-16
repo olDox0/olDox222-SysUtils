@@ -43,6 +43,11 @@ def relay_ipc_dir() -> Path:
     return storage_dir() / "orn_relay"
 
 
+def panel_ipc_dir() -> Path:
+    """Pasta onde o painel Doxly (Lua) grava req/resp do modo relay."""
+    return Path.home() / ".doxoade" / "orn_panel"
+
+
 def contract_path() -> Path:
     return Path.home() / ".doxoade" / "orn_panel.json"
 
