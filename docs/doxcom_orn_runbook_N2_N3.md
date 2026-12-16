@@ -51,6 +51,14 @@ Primeiro por IP fixo (broadcast não atravessa Tailscale/VPN), depois por codino
 
 DoD: 5/5; latência ≤ 5s; sem janela de console.
 
+## 3b. D1 — `orn-ask` (o que o painel Doxly chama)
+
+    echo Explique recursao em 1 frase > %TEMP%\r.txt
+    python -m cli.main doxnet orn-ask bluebaby --host-ip <IP> --req %TEMP%\r.txt --resp %TEMP%\o.txt --tokens 32
+    type %TEMP%\o.txt
+
+Sucesso: exit 0 e texto no `--resp`. Erro: arquivo com `ERROR: <CODE>: <msg>` e exit 2 (SHA) · 3 (peer/discovery) · 4 (timeout) · 5 (quota) · 6 (servidor/bridge) · 7 (protocolo).
+
 ## 4. Matriz de falhas (F4) — cada linha deve dar o código nomeado, sem travar
 
 | Provocar | Código esperado |
