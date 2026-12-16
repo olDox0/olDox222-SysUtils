@@ -51,6 +51,35 @@ Primeiro por IP fixo (broadcast não atravessa Tailscale/VPN), depois por codino
 
 DoD: 5/5; latência ≤ 5s; sem janela de console.
 
+## 3b. D1 — `orn-ask` (o que o painel Doxly chama)
+
+    echo Explique recursao em 1 frase > %TEMP%\r.txt
+    python -m cli.main doxnet orn-ask bluebaby --host-ip <IP> --req %TEMP%\r.txt --resp %TEMP%\o.txt --tokens 32
+    type %TEMP%\o.txt
+
+Sucesso: exit 0 e texto no `--resp`. Erro: arquivo com `ERROR: <CODE>: <msg>` e exit 2 (SHA) · 3 (peer/discovery) · 4 (timeout) · 5 (quota) · 6 (servidor/bridge) · 7 (protocolo).
+
+## 3c. Painel Doxly no Amaranth (modo relay)
+
+O painel vive no repo Doxoade (branch `feat/doxly-orn-relay-panel`). No Amaranth NÃO há ORN: o painel chama `orn-ask`, que fala com o Bluebaby.
+
+1. Shim `C:\Tools\sysutils.cmd` (o painel chama `"<shim>" doxnet orn-ask ...`):
+
+       @echo off
+       cd /d <repo SysUtils>
+       python -m cli.main %*
+
+2. Contrato `%USERPROFILE%\.doxoade\orn_panel.json` no Amaranth (barras duplas no JSON):
+
+       {"mode":"relay","host_codename":"bluebaby","host_ip":"<IP Tailscale do Bluebaby>","sysutils":"C:\\Tools\\sysutils.cmd"}
+
+   `host_ip` é opcional (sem ele usa discovery por broadcast, que não atravessa Tailscale). `workdir` é opcional.
+3. `python -m cli.main doxnet provision` (cria `~/.doxoade/orn_panel`, onde o painel grava o pedido).
+4. No Lite XL: Alt+I → pergunta → Enter. Cabeçalho mostra `relay→bluebaby`; após uma resposta, `ON`.
+5. Erro: aparece `❌ CODIGO: mensagem`, o cabeçalho vira `PARADO (CODIGO)` e **não há retry**. Corrija a causa e rode o comando `doxoade:orn-rearm` (paleta).
+
+No Bluebaby o nó precisa estar rodando (`doxnet run --name bluebaby`) e com o contrato local do bridge (seção 1).
+
 ## 4. Matriz de falhas (F4) — cada linha deve dar o código nomeado, sem travar
 
 | Provocar | Código esperado |
