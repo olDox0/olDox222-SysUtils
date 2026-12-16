@@ -1,4 +1,4 @@
-# doxney_sys/transport/server.py
+# doxcom_sys/transport/server.py
 """
 Servidor TCP de Comunicação e Recepção STRAP de Arquivos.
 Garante controle de cota (<=100MB), gravação em chunks e integridade SHA-256.

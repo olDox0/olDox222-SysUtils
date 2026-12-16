@@ -1,10 +1,13 @@
 # doxcom_sys/core/sha_handshake.py
-"""Handshake SHA-256 do commit git (Python puro, sem binário git)."""
+"""Handshake do commit git (Python puro, sem binário git).
+
+Nota: o valor é o commit id do git (SHA-1, 40 hex), não um SHA-256; o campo do
+protocolo continua chamado "sha256" por compatibilidade."""
 import hashlib
 from pathlib import Path
 
 def compute_repo_sha(repo_root: Path) -> str:
-    """Calcula SHA-256 do HEAD do repo (Python puro, lê .git/HEAD)."""
+    """Commit id do HEAD do repo (Python puro, lê .git/HEAD). Levanta FileNotFoundError sem .git."""
     gitdir = repo_root / ".git"
     if gitdir.is_file():
         # Submódulo: .git é um arquivo com "gitdir: ..."
@@ -39,7 +42,11 @@ def compute_repo_sha(repo_root: Path) -> str:
     return head_content
 
 def verify_sha_match(local_sha: str, remote_sha: str) -> bool:
-    """Verifica se os SHAs coincidem (tolerância a maiúsculas/minúsculas)."""
+    """SHAs coincidem (case-insensitive). Vazio ou "unknown" nunca casa (C3)."""
+    if not local_sha or not remote_sha:
+        return False
+    if "unknown" in (local_sha.lower(), remote_sha.lower()):
+        return False
     return local_sha.lower() == remote_sha.lower()
 
 if __name__ == "__main__":

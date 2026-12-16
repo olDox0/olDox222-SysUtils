@@ -1,0 +1,67 @@
+# Runbook — testes de comunicação ORN ↔ doxcom (N2 e N3)
+
+Pré-requisito: N0/N1 já verdes (rodam em qualquer máquina, sem modelo):
+
+    python -m pytest test_doxcom_characterization.py test_doxcom_channel_fixes.py test_doxcom_firewall.py test_doxcom_orn_comm.py -q
+
+Regra de sessão (blitzplan v2 §1): cada bloco começa com `cd /d` do repo dono; comandos SYS no repo SysUtils, comandos ORN no repo ORN.
+
+## 0. Os dois PCs (Amaranth e Bluebaby)
+
+    cd /d <repo SysUtils>
+    git fetch origin && git checkout rename/doxcom && git pull
+    python -m cli.main doxnet provision --name <amaranth|bluebaby>
+    python -m cli.main doxnet firewall --migrate            (dry-run: mostra o plano)
+    python -m cli.main doxnet firewall --migrate --apply    (só se o plano fizer sentido; pede UAC)
+    python -m cli.main doxnet doctor                        (esperado: "nó saudável")
+
+## 1. Bluebaby — host ORN
+
+O bridge e o `NativeLLMBridge` estão na branch `research/numpyless-llama-backend` do repo ORN (não na `main`).
+
+    cd /d <repo ORN>
+    git checkout research/numpyless-llama-backend && git pull
+    echo teste > %TEMP%\r.txt
+    python scripts\orn_panel_bridge.py --req %TEMP%\r.txt --resp %TEMP%\o.txt --tokens 32 --direct
+    type %TEMP%\o.txt                      (esperado: texto do Qwen, não "ERROR:")
+
+Contrato `%USERPROFILE%\.doxoade\orn_panel.json` com `python`, `bridge`, `workdir` (os 3 caminhos precisam existir):
+
+    {"python": "...\\python.exe", "bridge": "...\\scripts\\orn_panel_bridge.py", "workdir": "<repo ORN>", "direct": true}
+
+Subir o nó:
+
+    cd /d <repo SysUtils>
+    python -m cli.main doxnet run --name bluebaby
+
+## 2. N2 — loopback com ORN real (no Bluebaby, orn-server DESLIGADO)
+
+    cd /d <repo SysUtils>
+    python test_orn_communication.py bluebaby
+
+DoD: 5/5 "Resposta recebida"; log do nó com `[ORN] RESP ... em ~1-3s`.
+
+## 3. N3 — Amaranth → Bluebaby
+
+Primeiro por IP fixo (broadcast não atravessa Tailscale/VPN), depois por codinome:
+
+    cd /d <repo SysUtils>
+    python test_orn_communication.py bluebaby <IP-do-Bluebaby>
+    python test_orn_communication.py bluebaby
+
+DoD: 5/5; latência ≤ 5s; sem janela de console.
+
+## 4. Matriz de falhas (F4) — cada linha deve dar o código nomeado, sem travar
+
+| Provocar | Código esperado |
+|---|---|
+| Parar o nó no Bluebaby (Ctrl+C) | `PEER_GONE` |
+| Commit diferente nos dois nós | `SHA_DRIFT` (mensagem manda dar `git pull`) |
+| Firewall fechado na porta 47881 | `TIMEOUT` (com dica de firewall) |
+| Apagar/estragar `orn_panel.json` | `SERVER_OFFLINE` |
+| Prompt > 256 KB | `QUOTA` |
+| Bridge travado além do `timeout_s` | `TIMEOUT` |
+
+## Rollback
+
+Base antes do rename: commit `a0fbbed`. Firewall: `doxnet firewall --migrate` imprime os comandos de volta.

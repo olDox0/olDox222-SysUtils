@@ -1,4 +1,4 @@
-# doxney_sys/transfer/strap_engine.py
+# doxcom_sys/transfer/strap_engine.py
 """
 Motor STRAP (Streaming, Assíncrono com Pitstop) de Transferência de Arquivos.
 Responsável pelo fatiamento, hashing progressivo e garantia da quota <= 100MB.

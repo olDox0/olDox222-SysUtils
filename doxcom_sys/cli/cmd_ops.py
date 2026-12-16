@@ -63,13 +63,17 @@ def _check_ports():
     return True, "portas: " + " | ".join(reps)
 
 
+# Montado por fragmentos: o literal inteiro aqui faria o doctor acusar a si mesmo.
+_HARDCODE_NEEDLES = ("C:" + "\\Users", "C:" + "/Users")
+
+
 def _check_hardcode():
     bad = []
     root = paths.repo_root()
     for pkg in ("doxcom_sys", "doxney_sys"):
         for py in (root / pkg).rglob("*.py"):
             txt = py.read_text(encoding="utf-8", errors="ignore")
-            if "C:\\Users" in txt or "C:/Users" in txt:
+            if any(n in txt for n in _HARDCODE_NEEDLES):
                 bad.append(str(py.relative_to(root)))
     if bad:
         return False, "hardcode 'C:\\Users': " + ", ".join(bad)

@@ -1,6 +1,6 @@
-# doxney_sys/transport/client.py
+# doxcom_sys/transport/client.py
 """
-Cliente TCP Assíncrono para o Subsistema Doxney.
+Cliente TCP Assíncrono para o Subsistema Doxcom.
 Executa conexões P2P diretas, envio de mensagens e streaming de arquivos STRAP.
 """
 import asyncio

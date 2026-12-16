@@ -66,7 +66,7 @@ class SysUtilsLazyGroup(click.Group):
             'android': 'android_sys.cli.cmd_android:cli',
             'audio': 'android_sys.cli.cmd_android:audio_group',
             'view':   'view_sys.cmd_view:cli',
-            'doxnet':    'doxney_sys.cli.cmd_doxney:cli',
+            'doxnet':    'doxcom_sys.cli.cmd_doxcom:cli',
         }
         self._ported_map = self._load_ported_commands()
 

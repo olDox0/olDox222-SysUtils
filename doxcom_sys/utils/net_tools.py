@@ -1,4 +1,4 @@
-# doxney_sys/utils/net_tools.py
+# doxcom_sys/utils/net_tools.py
 """
 Utilitário de Diagnóstico de Interfaces e IPs de Rede Local.
 Multiplataforma: Windows, Linux e Android (Termux).
