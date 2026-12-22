@@ -282,5 +282,13 @@ except Exception as _ops_err:
     print(f"[warn] ops indisponíveis: {_ops_err}", file=sys.stderr)
 
 
+# D1: orn-ask (cliente do relay ORN usado pelo painel Doxly)
+try:
+    from doxcom_sys.cli.cmd_orn import register_orn
+    register_orn(cli)
+except Exception as _orn_err:
+    print(f"[warn] orn-ask indisponível: {_orn_err}", file=sys.stderr)
+
+
 if __name__ == "__main__":
     cli()
